@@ -1,6 +1,76 @@
 {
- "actualizado": "2026-11-23",
+ "actualizado": "2026-12-01",
  "items": [
+  {
+   "tipo": "Resolución",
+   "numero": "169",
+   "fecha": "2026-11-30",
+   "titulo": "Resolución Exenta SII N° 169 del 30 de Noviembre del 2026",
+   "materia": "Establece procedimiento para suscribir acuerdos de cooperación y adherirse al modelo de sostenibilidad tributaria para pequeñas y medianas empresas.",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso169.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "168",
+   "fecha": "2026-11-30",
+   "titulo": "Resolución Exenta SII N° 168 del 30 de Noviembre del 2026",
+   "materia": "Autoriza a César Vera Ulloa, para emitir boletas de servicios de ingreso a espectáculos públicos, por cuenta de terceros, en la forma y condiciones que indica.",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso168.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "167",
+   "fecha": "2026-11-27",
+   "titulo": "Resolución Exenta SII N° 167 del 27 de Noviembre del 2026",
+   "materia": "Declara término de giro por presunción a los contribuyentes que cumplen con los requisitos de conformidad con lo dispuesto en el inciso final del artículo 69 del código tributario.",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso167.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "166",
+   "fecha": "2026-11-26",
+   "titulo": "Resolución Exenta SII N° 166 del 26 de Noviembre del 2026",
+   "materia": "Acredita y autoriza al contribuyente que indica para actuar como prestador de servicios de certificación digital de identidades y emitir certificados digitales de uso y pago tributario",
+   "fuente": "Subdirección de Tecnologías de la Información",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso166.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "165",
+   "fecha": "2026-11-24",
+   "titulo": "Resolución Exenta SII N° 165 del 24 de Noviembre del 2026",
+   "materia": "Deniega acceso a la siguiente entidad a la interfaz de programación de aplicaciones (api) inicio de actividades",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso165.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "164",
+   "fecha": "2026-11-23",
+   "titulo": "Resolución Exenta SII N° 164 del 23 de Noviembre del 2026",
+   "materia": "Deniega acceso a la siguiente institución a la interfaz de programación de aplicaciones (api) inicio de actividades",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso164.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "163",
+   "fecha": "2026-11-23",
+   "titulo": "Resolución Exenta SII N° 163 del 23 de Noviembre del 2026",
+   "materia": "Deniega acceso a la siguiente institución a la interfaz de programación de aplicaciones (api) inicio de actividades",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso163.pdf",
+   "rutina": false
+  },
   {
    "tipo": "Resolución",
    "numero": "162",
@@ -529,76 +599,6 @@
    "materia": "Delega facultad que indica en la funcionaria que se individualiza",
    "fuente": "Subdirección Jurídica",
    "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso119.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "118",
-   "fecha": "2026-09-03",
-   "titulo": "Resolución Exenta SII N° 118 del 03 de Septiembre del 2026",
-   "materia": "Autoriza a la entidad que indica para su habilitación en la plataforma de acceso único a la clave tributaria",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso118.pdf",
-   "rutina": true
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "117",
-   "fecha": "2026-09-02",
-   "titulo": "Resolución Exenta SII N° 117 del 02 de Septiembre del 2026",
-   "materia": "Declara término de giro a los contribuyentes que se identifican, que presentan 36 o más periodos tributarios sin operaciones según lo dispuesto en el inciso final del artículo 69 del código tributario.",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso117.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "116",
-   "fecha": "2026-08-31",
-   "titulo": "Resolución Exenta SII N° 116 del 31 de Agosto del 2026",
-   "materia": "Reemplaza formato, contenido e instrucciones de declaraciones juradas contenidas en las resoluciones que se indican.",
-   "fuente": "Subdirección de Fiscalización.",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso116.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "115",
-   "fecha": "2026-08-31",
-   "titulo": "Resolución Exenta SII N° 115 del 31 de Agosto del 2026",
-   "materia": "Establece obligación de presentar la declaración jurada anual Nº 1966 sobre personas o entidades que declararon que su actividad no está sujeta a la obligación de inicio de actividades, conforme al inciso decimosegundo del artículo 68 del Código Tributario. Deja sin efecto resolutivos 5° y 4° de las resoluciones Ex. N° 99 y N° 127, respectivamente, ambas de 2025.",
-   "fuente": "Subdirección de Fiscalización.",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso115.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "114",
-   "fecha": "2026-08-31",
-   "titulo": "Resolución Exenta SII N° 114 del 31 de Agosto del 2026",
-   "materia": "Instruye sobre la forma de emisión de los certificados de donaciones acogidas al título VIII bis del decreto Ley N° 3.063 de 1979, del ministerio del interior, emitidos a través del portal de donaciones administrado por la secretaría técnica. Deja sin efecto la resolución Ex. N° 77 de 2022.",
-   "fuente": "Subdirección de Fiscalización.",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso114.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "113",
-   "fecha": "2026-08-31",
-   "titulo": "Resolución Exenta SII N° 113 del 31 de Agosto del 2026",
-   "materia": "Establece obligación de presentar la declaración jurada anual N°1965 sobre montos percibidos y/o devengados por creadores de contenido digital y empresas proveedoras de contenido digital.",
-   "fuente": "Subdirección de Fiscalización.",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso113.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "112",
-   "fecha": "2026-08-31",
-   "titulo": "Resolución Exenta SII N° 112 del 31 de Agosto del 2026",
-   "materia": "Modifica resolución Ex. SII Nº107 de 2025 que reestructuró la declaración jurada anual 1922 y la resolución Ex. SII N°112 de 2025 que establece la declaración jurada anual 1962.",
-   "fuente": "Subdirección de Fiscalización.",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso112.pdf",
    "rutina": false
   }
  ]
