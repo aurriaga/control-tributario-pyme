@@ -1,6 +1,76 @@
 {
- "actualizado": "2026-12-01",
+ "actualizado": "2026-12-08",
  "items": [
+  {
+   "tipo": "Circular",
+   "numero": "49",
+   "fecha": "2026-12-04",
+   "titulo": "Circular N° 49 del 04 de Diciembre del 2026",
+   "materia": "Imparte instrucciones sobre las modificaciones introducidas por la Ley N° 21.850 a los artículos 107 y 17, N° 6, ambos de la Ley sobre Impuesto a la Renta. Deja sin efecto las Circulares N° 39 de 2022 y N° 31 de 2023 en la forma que se indica. Modifica la Circular N° 44 de 2016.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu49.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Circular",
+   "numero": "48",
+   "fecha": "2026-12-04",
+   "titulo": "Circular N° 48 del 04 de Diciembre del 2026",
+   "materia": "Imparte instrucciones sobre modificaciones introducidas al artículo 36 de la Ley sobre Impuesto a las Ventas y Servicios por la Ley N° 21.713 y sus reglas de vigencia, modificadas por la Ley N° 21.850.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu48.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Circular",
+   "numero": "47",
+   "fecha": "2026-12-04",
+   "titulo": "Circular N° 47 del 04 de Diciembre del 2026",
+   "materia": "Imparte instrucciones sobre la rebaja del 50% del impuesto a las donaciones establecido en la Ley N° 16.271, sobre Impuesto a las Herencias, Asignaciones y Donaciones, de conformidad con lo dispuesto en el artículo primero transitorio de la Ley N° 21.850.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu47.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "171",
+   "fecha": "2026-12-03",
+   "titulo": "Resolución Exenta SII N° 171 del 03 de Diciembre del 2026",
+   "materia": "Autoriza acceso a los Servicios de Interoperabilidad Cartografía Digital “SII-MAPAS” a la Ilustre Municipalidad de Viña del Mar.",
+   "fuente": "Subdirección de Avaluaciones",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso171.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "170",
+   "fecha": "2026-12-03",
+   "titulo": "Resolución Exenta SII N° 170 del 03 de Diciembre del 2026",
+   "materia": "Modifica resolución exenta n°156 de 2026, en los términos que indica.",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso170.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Circular",
+   "numero": "46",
+   "fecha": "2026-12-02",
+   "titulo": "Circular N° 46 del 02 de Diciembre del 2026",
+   "materia": "Imparte instrucciones sobre la exención transitoria y opcional de Impuesto al Valor Agregado a la venta de viviendas nuevas, establecida en el artículo cuarto transitorio de la Ley N° 21.850.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu46.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Circular",
+   "numero": "45",
+   "fecha": "2026-12-02",
+   "titulo": "Circular N° 45 del 02 de Diciembre del 2026",
+   "materia": "Imparte instrucciones sobre la nueva letra F) del Párrafo I del Cuadro Anexo de la Ley N° 17.235, sobre Impuesto Territorial, introducida por la Ley N° 21.850, y que exime del 100% del impuesto territorial a los bienes raíces de personas naturales de 65 años o más, siempre que sea su vivienda principal.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu45.pdf",
+   "rutina": false
+  },
   {
    "tipo": "Resolución",
    "numero": "169",
@@ -530,76 +600,6 @@
    "fuente": "Subdirección Normativa",
    "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu37.pdf",
    "rutina": true
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "124",
-   "fecha": "2026-09-10",
-   "titulo": "Resolución Exenta SII N° 124 del 10 de Septiembre del 2026",
-   "materia": "Manténgase vigente la nómina de bienes afectos de la resolución ex. Sii n°194 año 2025, en conformidad a lo establecido en el artículo 9° de la ley n° 21.420",
-   "fuente": "Subdirección Avaluaciones",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso124.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "123",
-   "fecha": "2026-09-10",
-   "titulo": "Resolución Exenta SII N° 123 del 10 de Septiembre del 2026",
-   "materia": "Delega facultad que indica en el funcionario que se individualiza.",
-   "fuente": "Subdirección Jurídica",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso123.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "122",
-   "fecha": "2026-09-10",
-   "titulo": "Resolución Exenta SII N° 122 del 10 de Septiembre del 2026",
-   "materia": "Autoriza acceso a los Servicios de Interoperabilidad Cartografía Digital “SII-MAPAS” a la Ilustre Municipalidad de Cochamó.",
-   "fuente": "Subdirección de Avaluaciones",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso122.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Circular",
-   "numero": "36",
-   "fecha": "2026-09-10",
-   "titulo": "Circular N° 36 del 10 de Septiembre del 2026",
-   "materia": "Informa tabla de cálculos de reajustes y multas para el mes de octubre 2026",
-   "fuente": "Subdirección de Fiscalización",
-   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu36.pdf",
-   "rutina": true
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "121",
-   "fecha": "2026-09-04",
-   "titulo": "Resolución Exenta SII N° 121 del 04 de Septiembre del 2026",
-   "materia": "Implementa nuevas validaciones aplicables a los archivos de los documentos tributarios electronicos en los procesos de facturacion electronica.",
-   "fuente": "Subdireccion de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso121.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "120",
-   "fecha": "2026-09-04",
-   "titulo": "Resolución Exenta SII N° 120 del 04 de Septiembre del 2026",
-   "materia": "Otórguese acceso a la siguiente institución a la interfaz de programación de aplicaciones (api) inicio de actividades.",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso120.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "119",
-   "fecha": "2026-09-03",
-   "titulo": "Resolución Exenta SII N° 119 del 03 de Septiembre del 2026",
-   "materia": "Delega facultad que indica en la funcionaria que se individualiza",
-   "fuente": "Subdirección Jurídica",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso119.pdf",
-   "rutina": false
   }
  ]
 }
