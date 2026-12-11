@@ -8,6 +8,8 @@ import type { Movimiento } from './nucleo/cartola';
 import type { F29 } from './nucleo/f29';
 import type { LibroRemuneraciones, MesHonorarios } from './nucleo/remuneraciones';
 import { crearAlmacen, backendIndexedDB } from './persistencia';
+import { agregarBoletas, type Boleta } from './nucleo/boletas';
+import type { F22 } from './nucleo/f22';
 
 export type Almacen = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -19,7 +21,7 @@ export async function iniciarAlmacen() {
   try { actual = await crearAlmacen(await backendIndexedDB(), localStorage, () => dispatchEvent(new Event('ctp:sin-guardar'))); }
   catch { actual = null; }
 }
-export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'contabilidad'] as const;
+export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'contabilidad', 'boletas', 'f22', 'conciliacion'] as const;
 const LISTA = 'ctp.empresas', ACTIVA = 'ctp.activa';
 
 export const claveDe = (rut: string, dato: string) => `ctp.${rut}.${dato}`;
@@ -106,6 +108,14 @@ export function agregarLectura(ls: Almacen, rut: string, r: ResultadoLectura): n
   if (r.honorarios) {
     const h = r.honorarios, l = leer<MesHonorarios[]>(ls, k('honorarios'), []);
     ls.setItem(k('honorarios'), JSON.stringify([...l.filter(x => !x.periodo.startsWith(h.anio)), ...h.meses])); n++;
+  }
+  if (r.boletas?.length) {
+    const a = agregarBoletas(leer<Boleta[]>(ls, k('boletas'), []), r.boletas);
+    ls.setItem(k('boletas'), JSON.stringify(a.boletas)); n += a.agregadas;
+  }
+  if (r.f22) {
+    const f = r.f22, l = leer<F22[]>(ls, k('f22'), []);
+    ls.setItem(k('f22'), JSON.stringify([...l.filter(x => !(x.anioTributario === f.anioTributario && x.folio === f.folio)), f])); n++;
   }
   return n;
 }

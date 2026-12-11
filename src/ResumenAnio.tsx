@@ -1,3 +1,4 @@
+import type { Boleta } from './nucleo/boletas';
 import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { signoDoc, esComisionLF, type Documento, type Empresa } from './nucleo/rcv';
@@ -13,7 +14,7 @@ import Cascada from './Cascada';
 const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const millones = (n: number) => (n < 0 ? '−' : '') + '$' + (Math.abs(n) / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' M';
 
-export default function ResumenAnio({ docs, f29s, movs, libros, honorarios, empresa, cfg, controles, onCerrar }: { docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; empresa: Empresa; cfg: ConfigContable; controles: Control[]; onCerrar: () => void }) {
+export default function ResumenAnio({ docs, f29s, movs, libros, honorarios, empresa, cfg, controles, onCerrar, boletas }: { boletas?: Boleta[]; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; empresa: Empresa; cfg: ConfigContable; controles: Control[]; onCerrar: () => void }) {
   const anios = useMemo(() => [...new Set([...aniosDisponibles(docs), ...f29s.map(f => Number(f.periodo.slice(0, 4)))])].sort((a, b) => b - a), [docs, f29s]);
   const [anio, setAnio] = useState(anios[0] ?? new Date().getFullYear());
   const r = useMemo(() => resumenAnual(docs, anio, { comisionLF: cfg.ivaComisionLF }), [docs, anio, cfg.ivaComisionLF]);
@@ -34,11 +35,11 @@ export default function ResumenAnio({ docs, f29s, movs, libros, honorarios, empr
   }, [libros, honorarios, movs, anio]);
   // Contabilidad del año: Estado de resultados de enero a diciembre y partidas por identificar al cierre
   const conta = useMemo(() => {
-    const r = contabilidad({ empresa: empresa.rut, docs, f29s, movs, libros, honorarios }, cfg, `${anio}-01`, `${anio}-12`);
+    const r = contabilidad({ empresa: empresa.rut, docs, f29s, movs, libros, honorarios, boletas }, cfg, `${anio}-01`, `${anio}-12`);
     const hay = r.diario.some(f => f.mes.startsWith(String(anio)));
     const transitorias = r.balance.filas.filter(f => f.transitoria).map(f => ({ cuenta: `${f.codigo} ${f.cuenta}`, saldo: f.deudor - f.acreedor })).filter(t => Math.abs(t.saldo) >= 1);
     return { hay, eerr: r.eerr, resultado: r.balance.resultado, transitorias, porIdentificar: transitorias.reduce((s, t) => s + Math.abs(t.saldo), 0) };
-  }, [empresa, docs, f29s, movs, libros, honorarios, cfg, anio]);
+  }, [empresa, docs, f29s, movs, libros, honorarios, boletas, cfg, anio]);
   const revisar = controles.filter(c => c.estado === 'Revisar');
   const alertas = useMemo(() => [
     ...(revisar.length ? [{ nivel: 'falta' as const, texto: `${revisar.length} control${revisar.length > 1 ? 'es' : ''} en Revisar: ${revisar.map(c => c.nombre).join('; ')}.` }] : []),

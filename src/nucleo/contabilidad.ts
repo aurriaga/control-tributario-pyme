@@ -7,6 +7,7 @@ import type { Movimiento } from './cartola';
 import { f29PorPeriodo, type F29 } from './f29';
 import { resumenPersonal, cuerposTrabajadores, type LibroRemuneraciones, type MesHonorarios } from './remuneraciones';
 import { rutsConDV } from './cruce';
+import type { Boleta } from './boletas';
 
 // ------------------------------------------------------------------ plan de cuentas
 export type TipoCuenta = 'Activo' | 'Pasivo' | 'Patrimonio' | 'Ingreso' | 'Gasto';
@@ -198,7 +199,7 @@ export function usarLibro(cfg: ConfigContable, archivo: string, plan: Cuenta[], 
 export const dejarLibro = (cfg: ConfigContable): ConfigContable => ({ ...cfg, libro: null });
 export const configInicial = (): ConfigContable => ({ plan: PLAN_BASE, clasificacion: { ...CLASIFICACION_CUENTA }, provCategoria: {}, apertura: null, manuales: [] });
 
-export interface Entradas { empresa: string; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[] }
+export interface Entradas { empresa: string; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; boletas?: Boleta[] }
 
 // ------------------------------------------------------------------ categorías de las compras
 const esLiquidacion = (d: Documento) => esComisionLF(d);
@@ -228,7 +229,7 @@ export function proveedoresSinCategoria(docs: Documento[], provCategoria: Record
 }
 
 // ------------------------------------------------------------------ asientos
-export type Origen = 'Apertura' | 'Manual' | 'Libro' | 'Ventas' | 'Compras' | 'Remuneraciones' | 'Honorarios' | 'F29' | 'Banco';
+export type Origen = 'Apertura' | 'Manual' | 'Libro' | 'Ventas' | 'Compras' | 'Boletas' | 'Remuneraciones' | 'Honorarios' | 'F29' | 'Banco';
 export interface Linea { codigo: number; monto: number }     // monto > 0 debe, < 0 haber
 export interface Asiento { fecha: string; orden: number; glosa: string; documento: string; origen: Origen; clave: string; lineas: Linea[] }
 
@@ -376,6 +377,14 @@ export function generarAsientos(e: Entradas, cfg: ConfigContable): ResultadoAsie
     L(a, C.GASTO_HONOR, h.bruto); L(a, C.HONOR, -h.bruto);
   }
 
+  // Gastos con boleta: todo el total es gasto (la boleta no da crédito fiscal). Si se pagó en efectivo sale de Caja; si
+  // se pagó con tarjeta o transferencia queda en 1199 hasta que su cargo del banco se asocia en la conciliación
+  for (const b of e.boletas ?? []) {
+    if (b.estado !== 'VIGENTE' || !(b.total > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(b.fecha) || cubre(b.fecha)) continue;
+    const a = nuevo(b.fecha, `Gasto con boleta: ${b.comercio || 'comercio sin nombre'}${b.numero ? ` N° ${b.numero}` : ''} (${b.medioPago.toLowerCase()})`, b.numero, 'Boletas', `BOL|${b.id}`);
+    L(a, cuentaCategoria(b.categoria || 'Por revisar'), b.total); L(a, b.medioPago === 'Efectivo' ? C.CAJA : C.CARGOS_ID, -b.total);
+  }
+
   // F29 declarados: IVA, PPM, retenciones y reajuste del remanente
   const f29 = f29Contables(e.f29s, inicio, libro?.hasta);
   const fuera = [...f29PorPeriodo(e.f29s).values()].filter(f => '538' in f.codigos && f.periodo < inicio).length;
@@ -405,7 +414,7 @@ export function generarAsientos(e: Entradas, cfg: ConfigContable): ResultadoAsie
     let contra = 0;
     if (m.estado === 'conciliado' && m.docs?.length) {
       const d = porClave.get(m.docs[0]);
-      contra = d ? (d.libro === 'VENTA' ? CLIENTES : PROVEEDORES) : 0;
+      contra = d ? (d.libro === 'VENTA' ? CLIENTES : PROVEEDORES) : m.docs[0].startsWith('BOL|') ? C.CARGOS_ID : 0;   // boleta: salda el 1199 de su gasto
     } else if (m.estado === 'clasificado' && m.categoria) {
       const cod = codigoDeEtiqueta(m.categoria);
       contra = cfg.clasificacion[m.categoria] ?? (plan.has(cod) ? cod : 0);

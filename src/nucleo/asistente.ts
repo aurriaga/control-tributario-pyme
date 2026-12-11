@@ -1,5 +1,6 @@
 // Asistente de la app: responde "¿cómo hago…?" con la ayuda propia de la app, revisa la empresa (controles e integridad
 // de los datos) y propone arreglos seguros. Todo ocurre en el navegador: no usa servicios externos ni envía datos.
+import type { Boleta } from './boletas';
 import type { Documento, Empresa } from './rcv';
 import type { Movimiento } from './cartola';
 import type { F29 } from './f29';
@@ -75,7 +76,7 @@ export function buscarAyuda(pregunta: string): Respuesta | null {
 }
 
 // ------------------------------------------------------------------ revisión de la empresa
-export interface Datos { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; reglas: Regla[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable }
+export interface Datos { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; reglas: Regla[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; boletas?: Boleta[] }
 export type Arreglo = 'duplicados-docs' | 'duplicados-movs' | 'cruces-rotos' | 'reglas-huerfanas' | 'pagos-sin-fecha' | 'libros-repetidos' | 'apertura-banco';
 export interface Hallazgo { nivel: 'error' | 'aviso' | 'ok'; titulo: string; detalle: string; acciones: Accion[] }
 

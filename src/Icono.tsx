@@ -1,5 +1,5 @@
 // Íconos de línea del menú (dibujados aquí: sin librerías ni marcas).
-export type NombreIcono = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'resumen' | 'ayuda' | 'guardar' | 'abrir' | 'cambiar' | 'noticias';
+export type NombreIcono = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'resumen' | 'ayuda' | 'guardar' | 'abrir' | 'cambiar' | 'noticias' | 'cartera' | 'gastos';
 
 const TRAZOS: Record<NombreIcono, string> = {
   inicio: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
@@ -16,6 +16,8 @@ const TRAZOS: Record<NombreIcono, string> = {
   abrir: 'M3 7a1 1 0 011-1h5l2 2h9a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1z',
   cambiar: 'M7 7h13l-4-4M17 17H4l4 4',
   noticias: 'M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7 9h7M7 13h7M7 16h4',
+  cartera: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  gastos: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3',
 };
 
 export default function Icono({ n }: { n: NombreIcono }) {

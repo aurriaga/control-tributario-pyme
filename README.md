@@ -8,8 +8,8 @@ de Excel con macros.
 
 ## Qué hace hoy
 
-La app se recorre con el **menú de la izquierda**: Inicio, Cargar documentos, Por clasificar, Compras y ventas, IVA y F29,
-Personal, Banco, Contabilidad y Resumen del año (en el celular, el menú queda arriba).
+La app se recorre con el **menú de la izquierda**: Inicio, Cargar documentos, Por clasificar, Compras y ventas, Cobrar y pagar,
+Gastos con boleta, IVA y F29, Personal, Banco, Contabilidad y Resumen del año (en el celular, el menú queda arriba).
 
 **Multiempresa**: arriba del menú se elige la empresa o se agrega otra; cada una guarda sus documentos, banco, reglas y
 contabilidad por separado, y abrir el respaldo de otra empresa la agrega sin tocar las demás. Si cargas un archivo de otra empresa registrada, la app
@@ -49,6 +49,18 @@ ofrece cargarlo en esa. Los datos se guardan en IndexedDB del navegador (alcanza
 - **Normativa actualizada**: `public/normativa.json` (UTM, IVA, retención de honorarios, PPM mínimo, vidas útiles y
   novedades) se actualiza solo cada mes con la UTM publicada en sii.cl (GitHub Actions, `robot/actualizar-normativa.ts`).
 - **¿Cómo funciona?**: un recorrido guiado que marca cada parte de la pantalla y la explica en palabras simples.
+- **Conciliación bancaria** (Banco): el libro (facturas pagadas o cobradas, F29, gastos con boleta y partidas a mano)
+  contra la cartola de cada mes y cuenta: conciliado, en tránsito, cargos y abonos no registrados, posibles duplicados y el
+  saldo conciliado, con tolerancia de días y descarga en CSV.
+- **Cobrar y pagar**: cartera por cobrar y por pagar con vencimiento, días de atraso, tramos de antigüedad, vista por
+  cliente o proveedor, plazo editable y aviso de la **Ley 21.131** (pago a 30 días; fuente: bcn.cl, idNorma 1127890).
+- **Facturas sueltas**: el lector carga el **XML del SII** (EnvioDTE, una o varias facturas, notas de crédito y débito) y el
+  **PDF** de una factura; también se puede escribir a mano en Compras y ventas (el IVA se calcula si falta y se revisa antes de guardar).
+- **Gastos con boleta**: boletas, vouchers y tickets leídos de una **foto** (OCR: fecha, comercio, RUT, total y medio de
+  pago) o escritos a mano, con categoría de gasto; entran a la contabilidad (efectivo desde caja, el resto se calza con el
+  banco en la conciliación).
+- **F22**: el lector lee la declaración anual de renta en PDF (año tributario, folio, códigos con su glosa) y la app cruza
+  los PPM de los F29 del año comercial (código 062) con la línea de PPM del F22 (en IVA y F29).
 - **Resumen del año**: ventas, compras, IVA, mes a mes, principales clientes y proveedores, el resultado contable en
   cascada (de las ventas al resultado) y alertas; se descarga en PDF o Excel.
 

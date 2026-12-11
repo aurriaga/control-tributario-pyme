@@ -1,3 +1,4 @@
+import type { Boleta } from './nucleo/boletas';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as XLSX from 'xlsx';
 import type { Documento } from './nucleo/rcv';
@@ -15,23 +16,24 @@ interface Props {
   empresa: string; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[];
   cfg: ConfigContable; onCfg: (c: ConfigContable) => void;
   controles?: Control[];       // los 17 controles generales (si no, solo los contables)
+  boletas?: Boleta[];          // gastos con boleta
 }
 type Pestana = 'revision' | 'resultados' | 'balance' | 'diario' | 'mayor' | 'categorias' | 'ajustes' | 'plan';
 const PESTANAS: [Pestana, string][] = [['revision', 'Revisión'], ['resultados', 'Estado de resultados'], ['balance', 'Balance'], ['diario', 'Libro Diario'],
   ['mayor', 'Mayor'], ['categorias', 'Categorías de compras'], ['ajustes', 'Apertura y ajustes'], ['plan', 'Plan de cuentas']];
 const CHIP: Record<EstadoControl, string> = { OK: 'verde', Revisar: 'rojo', Pendiente: 'ambar' };
-const ORIGENES: Origen[] = ['Apertura', 'Libro', 'Manual', 'Ventas', 'Compras', 'Remuneraciones', 'Honorarios', 'F29', 'Banco'];
+const ORIGENES: Origen[] = ['Apertura', 'Libro', 'Manual', 'Ventas', 'Compras', 'Boletas', 'Remuneraciones', 'Honorarios', 'F29', 'Banco'];
 const fechaCorta = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(0, 4)}`;
 const num = (s: string) => Math.round(Number(s.replace(/\./g, '').replace(',', '.')) || 0);
 const vacio = (n: number) => (n ? pesos(n) : '');
 
-export default function PanelContabilidad({ empresa, docs, f29s, movs, libros, honorarios, cfg, onCfg, controles }: Props) {
+export default function PanelContabilidad({ empresa, docs, f29s, movs, libros, honorarios, cfg, onCfg, controles, boletas }: Props) {
   const [pestana, setPestana] = useState<Pestana>('revision');
   useEffect(() => {      // el asistente puede abrir una pestaña por su nombre ("Plan de cuentas")
     const f = (e: Event) => { const p = PESTANAS.find(([, t]) => t === (e as CustomEvent<string>).detail); if (p) setPestana(p[0]); };
     addEventListener('ctp:pestana', f); return () => removeEventListener('ctp:pestana', f);
   }, []);
-  const r = useMemo(() => contabilidad({ empresa, docs, f29s, movs, libros, honorarios }, cfg), [empresa, docs, f29s, movs, libros, honorarios, cfg]);
+  const r = useMemo(() => contabilidad({ empresa, docs, f29s, movs, libros, honorarios, boletas }, cfg), [empresa, docs, f29s, movs, libros, honorarios, boletas, cfg]);
   const meses = useMemo(() => [...new Set(r.diario.map(f => f.mes))].sort(), [r.diario]);
   const ultimo = meses[meses.length - 1] ?? '';
   const [rango, setRango] = useState<{ desde: string; hasta: string } | null>(null);

@@ -62,7 +62,7 @@ const nombreMes = (p: string) => `${MESES[Number(p.slice(5, 7)) - 1]} ${p.slice(
 
 // ------------------------------------------------------------------ respaldo
 export const CLAVES_RESPALDO = ['ctp.empresa', 'ctp.documentos', 'ctp.f29', 'ctp.movimientos', 'ctp.reglas', 'ctp.libros', 'ctp.honorarios',
-  'ctp.utm', 'ctp.tasaPPM', 'ctp.contabilidad'] as const;
+  'ctp.utm', 'ctp.tasaPPM', 'ctp.contabilidad', 'ctp.boletas', 'ctp.f22', 'ctp.conciliacion'] as const;
 const FIRMA = 'control-tributario-pyme';
 
 export interface Respaldo { app: typeof FIRMA; version: 1; creado: string; empresa: { rut: string; razonSocial: string }; datos: Record<string, unknown> }

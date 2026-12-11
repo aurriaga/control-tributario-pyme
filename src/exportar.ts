@@ -6,8 +6,9 @@ import type { F29 } from './nucleo/f29';
 import type { LibroRemuneraciones, MesHonorarios } from './nucleo/remuneraciones';
 import { contabilidad, categoriaDe, type ConfigContable, type Control } from './nucleo/contabilidad';
 import { observacionesDocumento } from './nucleo/controles';
+import type { Boleta } from './nucleo/boletas';
 
-export interface Todo { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; controles: Control[] }
+export interface Todo { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; controles: Control[]; boletas?: Boleta[] }
 
 export function descargarTodo(t: Todo) {
   const libro = XLSX.utils.book_new();
@@ -26,7 +27,9 @@ export function descargarTodo(t: Todo) {
     ...t.libros.flatMap(l => l.trabajadores.map(x => [l.periodo, x.rut, x.nombre, x.totalHaberes, x.afp, x.salud, x.cesantia, x.impuestoUnico, x.liquido, x.control]))]);
   hoja('Honorarios', [['Período', 'Boletas vigentes', 'Bruto', 'Retención terceros', 'Retención emisor', 'Líquido'],
     ...t.honorarios.map(h => [h.periodo, h.vigentes, h.bruto, h.retencionTerceros, h.retencionEmisor, h.liquido])]);
-  const r = contabilidad({ empresa: t.empresa.rut, docs: t.docs, f29s: t.f29s, movs: t.movs, libros: t.libros, honorarios: t.honorarios }, t.cfg);
+  if (t.boletas?.length) hoja('Gastos con boleta', [['Fecha', 'Tipo', 'Número', 'Comercio', 'RUT', 'Detalle', 'Total', 'Medio de pago', 'Categoría', 'Estado', 'Asociada al banco'],
+    ...t.boletas.map(b => [b.fecha, b.tipo, b.numero, b.comercio, b.rutEmisor, b.detalle, b.total, b.medioPago, b.categoria || 'Por revisar', b.estado, b.movimiento ? 'Sí' : ''])]);
+  const r = contabilidad({ empresa: t.empresa.rut, docs: t.docs, f29s: t.f29s, movs: t.movs, libros: t.libros, honorarios: t.honorarios, boletas: t.boletas }, t.cfg);
   hoja('Libro Diario', [['N° asiento', 'Fecha', 'Código', 'Cuenta', 'Glosa', 'Documento', 'Debe', 'Haber', 'Origen'],
     ...r.diario.map(f => [f.asiento, f.fecha, f.codigo, f.cuenta, f.glosa, f.documento, f.debe || '', f.haber || '', f.origen])]);
   hoja('Balance', [['Código', 'Cuenta', 'Débitos', 'Créditos', 'Saldo deudor', 'Saldo acreedor', 'Activo', 'Pasivo', 'Pérdidas', 'Ganancias'],

@@ -1,5 +1,6 @@
 // Preguntas de Riffo Junior sobre los datos de la propia empresa ("¿cuánto IVA pagué en junio?", "¿cuánto vendí este año?",
 // "¿cuánto le debo a la feria?"). Responde con lo que está cargado en la app y dice de dónde sale cada cifra. No envía nada.
+import type { Boleta } from './boletas';
 import { signoDoc, esComisionLF, type Documento, type Empresa, type OpcionesIVA } from './rcv';
 import type { Movimiento } from './cartola';
 import { f29PorPeriodo, totalesRCV, type F29 } from './f29';
@@ -10,7 +11,7 @@ import { montoDe } from './asientosAyuda';
 import { jerga } from './vocabulario';
 import type { Respuesta } from './asistente';
 
-export interface DatosEmpresa { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable }
+export interface DatosEmpresa { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; boletas?: Boleta[] }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const $ = (n: number) => (Math.round(n) < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('de-DE');
@@ -137,7 +138,7 @@ export function responderDatos(pregunta: string, d: DatosEmpresa, hoy = new Date
 
   // Resultado del período (contabilidad)
   if (/ (?:resultado|utilidad\w*|ganancia\w*|perdida\w*|gane|ganamos|perdi\w*) /.test(t)) {
-    const c = contabilidad({ empresa: d.empresa.rut, docs: d.docs, f29s: d.f29s, movs: d.movs, libros: d.libros, honorarios: d.honorarios }, d.cfg, r.desde, r.hasta);
+    const c = contabilidad({ empresa: d.empresa.rut, docs: d.docs, f29s: d.f29s, movs: d.movs, libros: d.libros, honorarios: d.honorarios, boletas: d.boletas }, d.cfg, r.desde, r.hasta);
     if (!c.balance.filas.length) return { texto: `No hay movimientos contables en ${r.texto}.`, acciones: [ir('Ver la contabilidad', 'contabilidad')] };
     const l = (n: string) => c.eerr.find(x => x.concepto === n)?.monto ?? 0;
     const res = c.eerr[c.eerr.length - 1].monto, rev = l('Compras por revisar (sin categoría)');

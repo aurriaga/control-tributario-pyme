@@ -1,11 +1,14 @@
 // Lector de documentos: recibe cualquier archivo, lo extrae, reconoce qué es y lo envía al lector que corresponde.
 import { extraer, type Servicios, type Formato } from './extraer';
-import { clasificar, NOMBRE_TIPO, type Clasificacion, type TipoDoc } from './clasificar';
+import { clasificar, NOMBRE_TIPO, type Clasificacion } from './clasificar';
 import { importarRCV, importarResumenRCV, type Documento, type Empresa } from './rcv';
 import { leerF29, leerF29Carpeta, controlF29, type F29 } from './f29';
 import { leerLibroDiario, type LibroLeido } from './libroDiario';
 import { leerCartola, type Movimiento } from './cartola';
 import { leerLibroRemuneraciones, leerHonorarios, type LibroRemuneraciones, type InformeHonorarios } from './remuneraciones';
+import { leerXmlDTE, dteADocumentos, leerFacturaTexto, documentoFactura } from './dte';
+import { leerBoleta, nuevaBoleta, type Boleta } from './boletas';
+import { leerF22, type F22 } from './f22';
 
 export type Estado = 'leido' | 'reconocido' | 'otra_empresa' | 'no_reconocido' | 'error';
 
@@ -24,12 +27,9 @@ export interface ResultadoLectura {
   movimientos?: Movimiento[];   // movimientos de una cartola
   libro?: LibroRemuneraciones;  // libro de remuneraciones del mes
   honorarios?: InformeHonorarios;
+  boletas?: Boleta[];           // gastos con boleta leídos de una foto, un PDF o un XML
+  f22?: F22;                    // formulario 22 leído
 }
-
-// En qué etapa del plan se agrega la lectura completa de cada tipo (mientras tanto se reconoce y se informa)
-const ETAPA: Partial<Record<TipoDoc, string>> = {
-  F22: 'una próxima versión', FACTURA: 'una próxima versión', BOLETA: 'una próxima versión',
-};
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 export function periodoLegible(p: string): string {
@@ -55,7 +55,7 @@ export async function leerArchivo(nombre: string, bytes: Uint8Array, ctx: Contex
 
   if (cl.tipo === 'DESCONOCIDO') {
     res.estado = 'no_reconocido';
-    res.mensaje = `${cl.motivo} Se esperaba un RCV, cartola, F29, F22, libro de remuneraciones, boletas de honorarios o Libro Diario.`;
+    res.mensaje = `${cl.motivo} Se esperaba un RCV, cartola, F29, F22, factura, boleta, libro de remuneraciones, boletas de honorarios o Libro Diario.`;
     return res;
   }
   const registrada = ctx.empresas.some(e => e.rut === cl.rutEmpresa);
@@ -148,6 +148,67 @@ export async function leerArchivo(nombre: string, bytes: Uint8Array, ctx: Contex
     res.avisos.push(...controlF29(f));
     return res;
   }
-  res.mensaje = `${cl.motivo} Ya está reconocido; su lectura completa se agrega en ${ETAPA[cl.tipo] ?? 'una próxima etapa'}.`;
+  if (cl.tipo === 'F22') {
+    const f = leerF22(contenido.texto, nombre);
+    if (!f || !f.lineas.length) { res.mensaje = 'Es un F22, pero no se pudieron leer sus códigos (¿es un PDF escaneado?). Descárgalo de nuevo desde el SII.'; return res; }
+    res.estado = 'leido'; res.f22 = f;
+    res.titulo = `Formulario 22, año tributario ${f.anioTributario || '(sin año)'}`;
+    res.mensaje = `F22 ${f.tipo ? f.tipo.toLowerCase() + ' ' : ''}${f.folio ? `folio ${f.folio} ` : ''}con ${f.lineas.length} códigos leídos. Se ve en "IVA y F29", junto a los PPM pagados en el año.`;
+    return res;
+  }
+  if (cl.tipo === 'FACTURA') {
+    const $ = (n: number) => '$' + Math.round(n).toLocaleString('de-DE');
+    if (/<TipoDTE>/.test(contenido.texto)) {
+      const r = dteADocumentos(leerXmlDTE(contenido.texto), ctx.empresas, nombre);
+      res.avisos.push(...r.avisos);
+      if (!r.documentos.length) {
+        res.estado = r.ajenos ? 'otra_empresa' : 'error';
+        res.mensaje = r.ajenos ? 'La factura no es de la empresa activa (no la emitió ni la recibió). No se cargó.'
+          : r.boletasEmitidas ? 'Son boletas emitidas por la empresa: las ventas con boleta entran con el resumen del RCV de ventas.' : 'El XML no trae facturas legibles.';
+        return res;
+      }
+      const nuevos = r.documentos.filter(d => !ctx.clavesExistentes.has(d.clave)), d = r.documentos[0];
+      res.estado = 'leido'; res.documentos = nuevos;
+      res.titulo = r.documentos.length === 1 ? `Factura ${d.libro === 'VENTA' ? 'emitida' : 'recibida'} N° ${d.folio}` : `${r.documentos.length} facturas (XML del SII)`;
+      res.mensaje = (nuevos.length === 0 ? 'Ya estaba cargada (el RCV o un archivo anterior la trae).'
+        : r.documentos.length === 1 ? `Se cargó en ${d.libro === 'VENTA' ? 'ventas' : 'compras'}: ${d.razonSocial}, total ${$(d.total)}.`
+        : `Se cargaron ${nuevos.length} documentos${nuevos.length < r.documentos.length ? ` (${r.documentos.length - nuevos.length} ya estaban)` : ''}.`)
+        + (r.ajenos ? ` ${r.ajenos} de otras empresas no se cargaron.` : '');
+      return res;
+    }
+    const r = leerFacturaTexto(contenido.texto, ctx.empresas);
+    if (!r.campos) {
+      if (r.ajena) { res.estado = 'otra_empresa'; res.mensaje = 'Ningún RUT de la factura es el de la empresa activa. No se cargó.'; return res; }
+      res.mensaje = `Es una factura, pero no se pudo leer ${r.faltan.join(', ') || 'completa'}. Cárgala a mano en "Compras y ventas" o usa el XML que entrega el SII.`;
+      return res;
+    }
+    const d = documentoFactura(r.campos, r.empresa, `PDF ${nombre}`);
+    res.estado = 'leido';
+    res.titulo = `Factura ${d.libro === 'VENTA' ? 'emitida' : 'recibida'} N° ${d.folio}`;
+    if (ctx.clavesExistentes.has(d.clave)) { res.mensaje = 'Ya estaba cargada (el RCV o un archivo anterior la trae).'; return res; }
+    res.documentos = [d];
+    res.mensaje = `Se cargó en ${d.libro === 'VENTA' ? 'ventas' : 'compras'}: ${d.razonSocial}, total ${$(d.total)}. Se leyó del PDF: revisa las cifras (el XML del SII es más seguro).`;
+    return res;
+  }
+  if (cl.tipo === 'BOLETA') {
+    if (/<TipoDTE>/.test(contenido.texto)) {
+      // Boleta electrónica en XML: si la emitió la empresa es una venta (entra con el resumen del RCV); si no, es un gasto
+      const dtes = leerXmlDTE(contenido.texto);
+      if (dtes.some(x => ctx.empresas.some(e => e.rut === x.rutEmisor))) { res.mensaje = 'Es una boleta emitida por la empresa: las ventas con boleta entran con el resumen del RCV de ventas.'; return res; }
+      res.boletas = dtes.map(x => nuevaBoleta({ fecha: x.fechaEmision, total: x.total, numero: String(x.folio), comercio: x.razonEmisor, rutEmisor: x.rutEmisor, archivo: nombre, observacion: 'Leída del XML del SII.' }));
+      res.estado = res.boletas.length ? 'leido' : 'error';
+      res.mensaje = res.boletas.length ? 'Se cargó como gasto con boleta. Falta elegir la categoría y el medio de pago en "Gastos con boleta".' : 'El XML no trae boletas legibles.';
+      return res;
+    }
+    const r = leerBoleta(contenido.texto, nombre);
+    if (!r.boleta) { res.mensaje = `Parece una boleta, pero no se pudo leer ${r.faltan.join(' ni ')}. Agrégala a mano en "Gastos con boleta".`; return res; }
+    const b = r.boleta;
+    res.estado = 'leido'; res.boletas = [b];
+    res.titulo = `Boleta${b.comercio ? ' de ' + b.comercio : ''}`;
+    res.mensaje = `Se cargó como gasto con boleta: $${b.total.toLocaleString('de-DE')}${b.fecha ? ` del ${b.fecha.split('-').reverse().join('-')}` : ''}${b.medioPago !== 'Otro' ? `, pagada con ${b.medioPago.toLowerCase()}` : ''}.`
+      + (r.faltan.length ? ` Falta ${r.faltan.join(' y ')}: complétalo en "Gastos con boleta".` : ' Revisa las cifras y elige la categoría en "Gastos con boleta".');
+    return res;
+  }
+  res.mensaje = `${cl.motivo} Ya está reconocido, pero la app todavía no lo carga.`;
   return res;
 }

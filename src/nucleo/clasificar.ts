@@ -87,6 +87,12 @@ export function clasificar(nombre: string, c: Contenido): Clasificacion {
   // RUT ni folio, por eso se reconoce antes que la regla de "texto sin tabla"
   if (tiene('tipodocumento') && tiene('totaldocumentos') && tiene('montototal'))
     return r('RCV_RESUMEN', 'alta', 'Es el resumen del Registro de Compras y Ventas del SII: totales por tipo de documento.');
+  // XML de un documento tributario electrónico del SII (factura, nota de crédito o boleta). La empresa se decide al
+  // leerlo (emisora = venta, receptora = compra), por eso no se fija aquí el RUT de la empresa.
+  if (/<(EnvioDTE|EnvioBOLETA|DTE|Documento)\b/.test(c.texto.slice(0, 5000)) && /<TipoDTE>/.test(c.texto)) {
+    const t = Number(c.texto.match(/<TipoDTE>\s*(\d+)/)?.[1]);
+    return { ...r(t === 39 || t === 41 ? 'BOLETA' : 'FACTURA', 'alta', 'Es un documento tributario electrónico del SII (XML).'), rutEmpresa: '' };
+  }
   // Un texto suelto sin tabla (notas, instrucciones) no es un libro ni una cartola aunque los nombre
   if (c.formato === 'texto' && cab.length < 3)
     return r('DESCONOCIDO', 'baja', 'Es un texto sin tabla de datos (parece una nota o instrucciones).');
@@ -122,10 +128,11 @@ export function clasificar(nombre: string, c: Contenido): Clasificacion {
     return r('HONORARIOS', 'alta', 'Es un informe de boletas de honorarios con retenciones.');
   if (enCabeza('librodiario') || (cabTiene('cuenta') && cabTiene('debe') && cabTiene('haber') && !cabTiene('saldo')))
     return r('LIBRO_DIARIO', enCabeza('librodiario') ? 'alta' : 'media', 'Tiene asientos con cuenta, debe y haber.');
-  if (tiene('facturaelectronica', 'facturaexenta', 'notadecreditoelectronica') && tiene('folio', 'rut'))
-    return r('FACTURA', 'media', 'Parece una factura o nota de crédito electrónica.');
-  if (tiene('boletaelectronica', 'voucher', 'comprobantedeventa'))
-    return r('BOLETA', 'media', 'Parece una boleta o voucher de venta.');
+  // En una factura o una boleta el primer RUT suele ser el del emisor (el proveedor): la empresa se decide al leerla
+  if (tiene('facturaelectronica', 'facturaexenta', 'notadecreditoelectronica', 'notadedebitoelectronica') && tiene('folio', 'rut'))
+    return { ...r('FACTURA', 'media', 'Parece una factura o nota de crédito electrónica.'), rutEmpresa: '' };
+  if (tiene('boletaelectronica', 'voucher', 'comprobantedeventa', 'comprobantedepago') || ((c.ocr || c.formato === 'imagen') && tiene('boleta', 'ticket') && tiene('total')))
+    return { ...r('BOLETA', 'media', 'Parece una boleta o voucher de una compra.'), rutEmpresa: '' };
   return r('DESCONOCIDO', 'baja', c.texto.trim()
     ? 'No tiene los encabezados ni las frases de ningún documento conocido.'
     : 'No se encontró texto en el archivo.');
