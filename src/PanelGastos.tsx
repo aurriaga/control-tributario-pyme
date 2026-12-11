@@ -76,7 +76,7 @@ export default function PanelGastos({ boletas, onBoletas, onCargar }: Props) {
   );
 }
 
-function SelCategoria({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
+export function SelCategoria({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
   return (
     <select value={valor} onChange={e => onCambio(e.target.value)} aria-label="Categoría del gasto">
       <option value="">Por revisar</option>

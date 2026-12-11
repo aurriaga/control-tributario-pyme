@@ -10,7 +10,7 @@ de Excel con macros.
 
 La app se recorre con el **menú de arriba, ordenado por áreas** como los ERP: Inicio, Documentos (Cargar documentos, Por clasificar,
 Compras y ventas, Gastos con boleta), Cobrar y pagar, Banco, Impuestos (IVA y F29, Noticias del SII), Contabilidad y Personal.
-El Inicio parte con "¿Qué quieres hacer hoy?" (subir documentos, cuadrar el banco, preparar el F29). Resumen del año y los respaldos están arriba a la derecha.
+El Inicio parte con **"Así está la empresa hoy"** (saldo del banco según la última cartola, banco de los últimos 7 días, lo que vence hoy o está atrasado por cobrar y por pagar, IVA del mes hasta hoy y lo que espera revisión) y "¿Qué quieres hacer hoy?" (subir documentos del día, cuadrar el banco, preparar el F29). Resumen del año y los respaldos están arriba a la derecha.
 
 **Multiempresa**: arriba del menú se elige la empresa o se agrega otra; cada una guarda sus documentos, banco, reglas y
 contabilidad por separado, y abrir el respaldo de otra empresa la agrega sin tocar las demás. Si cargas un archivo de otra empresa registrada, la app
@@ -50,9 +50,16 @@ ofrece cargarlo en esa. Los datos se guardan en IndexedDB del navegador (alcanza
 - **Normativa actualizada**: `public/normativa.json` (UTM, IVA, retención de honorarios, PPM mínimo, vidas útiles y
   novedades) se actualiza solo cada mes con la UTM publicada en sii.cl (GitHub Actions, `robot/actualizar-normativa.ts`).
 - **¿Cómo funciona?**: un recorrido guiado que marca cada parte de la pantalla y la explica en palabras simples.
+- **Subir documentos del día**: en Cargar documentos, "Sacar foto" abre la cámara del celular. Las boletas y facturas
+  sueltas (foto, PDF o XML) no entran directo a los libros: esperan en **"Revisar lo subido"**, donde se corrige la fecha,
+  el total, la categoría y el medio de pago (o el plazo de la factura), se ven las observaciones y lo ya cargado, y se pasan
+  a los libros o se descartan. La bandeja se guarda y va en el respaldo. El celular y el computador no se sincronizan:
+  cada navegador guarda lo suyo.
 - **Conciliación bancaria** (Banco): el libro (facturas pagadas o cobradas, F29, gastos con boleta y partidas a mano)
-  contra la cartola de cada mes y cuenta: conciliado, en tránsito, cargos y abonos no registrados, posibles duplicados y el
-  saldo conciliado, con tolerancia de días y descarga en CSV.
+  contra la cartola por **hoy, ayer, últimos 7 días o un mes**, y por cuenta: conciliado, en tránsito, cargos y abonos no
+  registrados, posibles duplicados y el saldo conciliado, con tolerancia de días y descarga en CSV. Si todavía no se descarga
+  la cartola del día, los movimientos se **anotan a mano**; al cargar la cartola, los anotados con la misma fecha y monto se
+  reemplazan solos y conservan lo ya clasificado.
 - **Cobrar y pagar**: cartera por cobrar y por pagar con vencimiento, días de atraso, tramos de antigüedad, vista por
   cliente o proveedor, plazo editable y aviso de la **Ley 21.131** (pago a 30 días; fuente: bcn.cl, idNorma 1127890).
 - **Facturas sueltas**: el lector carga el **XML del SII** (EnvioDTE, una o varias facturas, notas de crédito y débito) y el

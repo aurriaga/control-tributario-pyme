@@ -35,6 +35,11 @@ import PanelCartera from './PanelCartera';
 import PanelGastos from './PanelGastos';
 import PanelF22 from './PanelF22';
 import FormFactura from './FormFactura';
+import RevisarSubido from './RevisarSubido';
+import PanelEstadoDia from './PanelEstadoDia';
+import { aBandeja, tituloItem, type ItemBandeja } from './nucleo/bandeja';
+import { estadoDia, reemplazarAnotados } from './nucleo/estadoDia';
+import { hoyISO } from './descarga';
 
 // Todo se guarda solo en este navegador (IndexedDB, o ls() si no hay). Nada se envía a un servidor.
 // Multiempresa: cada empresa guarda sus datos aparte ("ctp.<RUT>.documentos"); se cambia de empresa recargando la página.
@@ -42,7 +47,7 @@ try { migrar(ls()); } catch { /* sin almacenamiento */ }
 const ACTIVA = (() => { try { return empresaActiva(ls()); } catch { return null; } })();
 const K = (dato: string) => claveDe(ACTIVA?.rut ?? '', dato);
 const CLAVE_DOCS = K('documentos'), CLAVE_F29 = K('f29'), CLAVE_MOVS = K('movimientos'), CLAVE_REGLAS = K('reglas'), CLAVE_LIBROS = K('libros'), CLAVE_HON = K('honorarios'), CLAVE_CONTA = K('contabilidad'), CLAVE_UTM = K('utm');
-const CLAVE_BOLETAS = K('boletas'), CLAVE_F22 = K('f22'), CLAVE_CONC = K('conciliacion');
+const CLAVE_BOLETAS = K('boletas'), CLAVE_F22 = K('f22'), CLAVE_CONC = K('conciliacion'), CLAVE_BANDEJA = K('bandeja');
 const leerLS = <T,>(k: string, def: T): T => { try { const v = ls().getItem(k); return v ? JSON.parse(v) as T : def; } catch { return def; } };
 // Devuelve false si el navegador no pudo guardar (sin espacio o almacenamiento bloqueado): la app lo avisa.
 const guardarLS = (k: string, v: unknown) => { try { ls().setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -88,6 +93,7 @@ export default function App() {
   const [boletas, setBoletas] = useState<Boleta[]>(() => leerLS<Boleta[]>(CLAVE_BOLETAS, []));
   const [f22s, setF22s] = useState<F22[]>(() => leerLS<F22[]>(CLAVE_F22, []));
   const [concCfg, setConcCfg] = useState<ConfigConciliacion>(() => ({ ...configConciliacion(), ...leerLS<Partial<ConfigConciliacion>>(CLAVE_CONC, {}) }));
+  const [bandeja, setBandeja] = useState<ItemBandeja[]>(() => leerLS<ItemBandeja[]>(CLAVE_BANDEJA, []));
   const [sinGuardar, setSinGuardar] = useState(false);
   const respaldoRef = useRef<HTMLInputElement>(null);
   const movsRef = useRef(new Set<string>());
@@ -104,6 +110,7 @@ export default function App() {
     return () => { removeEventListener('popstate', alCambiar); removeEventListener('ctp:vista', pedido); };
   }, [ir]);
   const entrada = useRef<HTMLInputElement>(null);
+  const camara = useRef<HTMLInputElement>(null);
   const clavesRef = useRef(new Set<string>());
   const idRef = useRef(0);
 
@@ -111,12 +118,16 @@ export default function App() {
   useEffect(() => { movsRef.current = new Set(movs.map(m => m.clave)); }, [movs]);
   const boletasRef = useRef(boletas);
   useEffect(() => { boletasRef.current = boletas; }, [boletas]);
+  const bandejaRef = useRef(bandeja);
+  useEffect(() => { bandejaRef.current = bandeja; }, [bandeja]);
+  const movsActualesRef = useRef(movs);
+  useEffect(() => { movsActualesRef.current = movs; }, [movs]);
   useEffect(() => {
     const ok = [guardarLS(CLAVE_DOCS, docs), guardarLS(CLAVE_F29, f29s), guardarLS(CLAVE_MOVS, movs), guardarLS(CLAVE_REGLAS, reglas), guardarLS(CLAVE_LIBROS, libros),
       guardarLS(CLAVE_HON, honorarios), guardarLS(CLAVE_CONTA, conta), guardarLS(CLAVE_UTM, utm),
-      guardarLS(CLAVE_BOLETAS, boletas), guardarLS(CLAVE_F22, f22s), guardarLS(CLAVE_CONC, concCfg)].every(Boolean);
+      guardarLS(CLAVE_BOLETAS, boletas), guardarLS(CLAVE_F22, f22s), guardarLS(CLAVE_CONC, concCfg), guardarLS(CLAVE_BANDEJA, bandeja)].every(Boolean);
     setSinGuardar(!ok);
-  }, [docs, f29s, movs, reglas, libros, honorarios, conta, utm, boletas, f22s, concCfg]);
+  }, [docs, f29s, movs, reglas, libros, honorarios, conta, utm, boletas, f22s, concCfg, bandeja]);
 
   // Con dos o más bancos, cada cuenta de las cartolas tiene su cuenta contable (se crea sola la primera vez)
   useEffect(() => { setConta(c => cuentasBancarias(movs, c)); }, [movs]);
@@ -124,6 +135,9 @@ export default function App() {
   const meses = useMemo(() => mesesConDatos(docs, f29s, movs, libros), [docs, f29s, movs, libros]);
   const calcularMes = useCallback((p: string) => panelMes(p, docs, f29s, movs, libros, { comisionLF: conta.ivaComisionLF }), [docs, f29s, movs, libros, conta.ivaComisionLF]);
   const pendientes = useMemo(() => (empresa ? contarPorClasificar(empresa, movs, docs, conta) : null), [empresa, movs, docs, conta]);
+  const hoy = hoyISO();
+  const estado = useMemo(() => (empresa ? estadoDia({ empresa: empresa.rut, docs, f29s, movs, boletas, manuales: concCfg.manuales, bandeja: bandeja.length, tolerancia: concCfg.tolerancia }, hoy) : null),
+    [empresa, docs, f29s, movs, boletas, concCfg, bandeja.length, hoy]);
 
   async function leer(lista: FileList | File[]) {
     if (!empresa) return;
@@ -133,13 +147,31 @@ export default function App() {
     for (let i = 0; i < archivos.length; i++) {
       const f = archivos[i];
       const r = await leerArchivo(f.name, new Uint8Array(await f.arrayBuffer()), { empresas: [empresa], clavesExistentes: clavesRef.current, servicios: serviciosNavegador });
+      // Las facturas y boletas sueltas (foto, PDF o XML) esperan en "Revisar lo subido"; el RCV y lo demás entra directo
+      const suelto = r.estado === 'leido' && (r.clasificacion.tipo === 'FACTURA' || r.clasificacion.tipo === 'BOLETA');
+      if (suelto) {
+        const items = aBandeja({ archivo: r.archivo, boletas: r.boletas, documentos: r.documentos },
+          { claves: clavesRef.current, boletas: new Set(boletasRef.current.map(b => b.id)), bandeja: bandejaRef.current }, hoyISO());
+        if (items.length) {
+          bandejaRef.current = [...bandejaRef.current, ...items]; setBandeja(bandejaRef.current);
+          const total = items.reduce((s, x) => s + (x.boleta?.total ?? x.doc?.total ?? 0), 0);
+          r.mensaje = `${items.length === 1 ? tituloItem(items[0]) : `${items.length} documentos`}, total ${pesos(total)}. Quedó en "Revisar lo subido", más abajo: confírmalo para pasarlo a los libros.`
+            + (items.some(x => x.repetido) ? ' Ojo: ya estaba cargado.' : '');
+          r.titulo = `${r.titulo} (por revisar)`;
+        }
+        r.documentos = []; r.boletas = undefined;
+      }
       if (r.documentos.length) setDocs(d => [...d, ...r.documentos]);
       if (r.movimientos?.length) {
-        const nuevos = r.movimientos.filter(m => !movsRef.current.has(m.clave));
-        nuevos.forEach(m => movsRef.current.add(m.clave));
-        const repetidos = r.movimientos.length - nuevos.length;
+        const nuevos0 = r.movimientos.filter(m => !movsRef.current.has(m.clave));
+        const repetidos = r.movimientos.length - nuevos0.length;
         if (repetidos) r.avisos.push(repetidos === r.movimientos.length ? 'Esta cartola ya estaba cargada: no se agregó nada.' : `${repetidos} movimientos ya estaban cargados y se omitieron.`);
-        if (nuevos.length) setMovs(l => [...l, ...nuevos]);
+        if (nuevos0.length) {
+          const x = reemplazarAnotados(movsActualesRef.current, nuevos0);
+          x.nuevos.forEach(m => movsRef.current.add(m.clave));
+          if (x.reemplazados) r.avisos.push(`${x.reemplazados} ${x.reemplazados === 1 ? 'movimiento anotado a mano se reemplazó' : 'movimientos anotados a mano se reemplazaron'} por los de la cartola.`);
+          movsActualesRef.current = [...x.actuales, ...x.nuevos]; setMovs(movsActualesRef.current);
+        }
       }
       const libro = r.libro, hon = r.honorarios;
       if (libro) setLibros(l => [...l.filter(x => x.periodo !== libro.periodo), libro].sort((a, b) => a.periodo.localeCompare(b.periodo)));   // el libro del mismo mes se reemplaza
@@ -220,7 +252,7 @@ export default function App() {
 
   const areaActual = AREAS.find(a => a.vistas.includes(vista)) ?? AREAS[0];
   const tareas: { v: Vista; icono: NombreIcono; titulo: string; detalle: string }[] = [
-    { v: 'cargar', icono: 'cargar', titulo: 'Subir los documentos del mes', detalle: 'RCV, F29, cartolas, facturas o boletas' },
+    { v: 'cargar', icono: 'cargar', titulo: 'Subir documentos del día', detalle: bandeja.length ? `${bandeja.length} por revisar en la bandeja` : 'Fotos de boletas, facturas, la cartola o el RCV' },
     { v: 'banco', icono: 'banco', titulo: 'Cuadrar el banco', detalle: pendientes?.banco ? `${pendientes.banco} movimientos sin identificar` : 'Revisa cobros, pagos y la conciliación' },
     { v: 'iva', icono: 'iva', titulo: 'Preparar el F29', detalle: 'Compara el IVA del libro con lo declarado' },
   ];
@@ -275,6 +307,7 @@ export default function App() {
         {sinGuardar && <p className="alerta-guardado" role="alert">El navegador no pudo guardar los últimos cambios (sin espacio o almacenamiento bloqueado). Descarga un respaldo antes de cerrar la página.</p>}
 
         {vista === 'inicio' && (<>
+          {estado && (hay || bandeja.length > 0) && <PanelEstadoDia e={estado} onIr={ir} />}
           <section className="tareas-dia" aria-labelledby="tareas-titulo">
             <h2 id="tareas-titulo">¿Qué quieres hacer hoy?</h2>
             <ul>{tareas.map(t => (
@@ -306,11 +339,22 @@ export default function App() {
             <div className="bandeja-texto">
               <h1>Lector de documentos</h1>
               <p className="bajada">Suelta aquí lo que descargaste del SII, del banco o de tu sistema de sueldos. La app reconoce cada documento por su contenido y te dice qué entendió.</p>
-              <button className="boton grande" onClick={() => entrada.current?.click()}>Elegir archivos</button>
+              <p className="botones-carga">
+                <button className="boton grande" onClick={() => entrada.current?.click()}>Elegir archivos</button>
+                <button className="boton grande secundario" onClick={() => camara.current?.click()}>Sacar foto</button>
+              </p>
               <input ref={entrada} type="file" multiple hidden onChange={e => { if (e.target.files) leer(e.target.files); e.target.value = ''; }} />
-              <p className="formatos">Lee CSV, Excel, PDF y fotos o PDF escaneados. Los archivos no salen de tu navegador.</p>
+              <input ref={camara} type="file" accept="image/*" capture="environment" hidden onChange={e => { if (e.target.files) leer(e.target.files); e.target.value = ''; }} />
+              <p className="formatos">Lee CSV, Excel, PDF, XML del SII y fotos de boletas o facturas. En el celular, "Sacar foto" abre la cámara. Las boletas y facturas sueltas quedan en una bandeja para que las revises antes de pasarlas a los libros. Los archivos no salen de tu navegador.</p>
             </div>
           </section>
+          <RevisarSubido bandeja={bandeja} boletas={boletas} docs={docs} onBandeja={setBandeja}
+            onConfirmar={x => {
+              if (x.boletas.length) { const y = agregarBoletas(boletasRef.current, x.boletas); boletasRef.current = y.boletas; setBoletas(y.boletas); }
+              if (x.docs.length) setDocs(d => [...d, ...x.docs]);
+              setBandeja(x.resto);
+              if (x.omitidos) alert(`${x.omitidos} ${x.omitidos === 1 ? 'documento ya estaba' : 'documentos ya estaban'} en los libros y no se duplicó.`);
+            }} />
           {fichas.length > 0 && (
             <section className="mesa" aria-live="polite">
               <div className="mesa-titulo"><h2>Lo que entendí</h2><button className="enlace" onClick={() => setFichas([])}>Limpiar la mesa</button></div>
@@ -364,8 +408,10 @@ export default function App() {
           onBorrar={() => { if (confirm('¿Borrar los movimientos del banco y las reglas? Las facturas marcadas como pagadas o cobradas vuelven a quedar pendientes.')) {
             setMovs([]); setReglas([]); setBoletas(bs => bs.map(b => (b.movimiento ? { ...b, movimiento: undefined } : b))); setDocs(ds => ds.map(d => (d.fechaPago ? { ...d, estado: d.libro === 'VENTA' ? 'POR COBRAR' : 'POR PAGAR', fechaPago: undefined } : d))); } }} />
           <PanelConciliacion movs={movs} docs={docs} f29s={f29s} boletas={boletas} cfg={concCfg} razonSocial={empresa.razonSocial} onCfg={setConcCfg}
-            onAsociar={(m, b) => { setMovs(m); setBoletas(b); }} /></>
-          : sinDatos('Carga las cartolas del banco (Excel, CSV o PDF) para ver los movimientos y saber qué factura paga cada uno.'))}
+            onAsociar={(m, b) => { setMovs(m); setBoletas(b); }} onMovs={setMovs} /></>
+          : <>{sinDatos('Carga las cartolas del banco (Excel, CSV o PDF) para ver los movimientos y saber qué factura paga cada uno. Si hoy no tienes la cartola, anota abajo lo que viste en el banco.')}
+            <section className="libros"><PanelConciliacion movs={movs} docs={docs} f29s={f29s} boletas={boletas} cfg={concCfg} razonSocial={empresa.razonSocial} onCfg={setConcCfg}
+              onAsociar={(m, b) => { setMovs(m); setBoletas(b); }} onMovs={setMovs} /></section></>)}
 
         {vista === 'contabilidad' && (docs.length > 0 || movs.length > 0 || boletas.length > 0 ? <PanelContabilidad empresa={empresa.rut} docs={docs} f29s={f29s} movs={movs} libros={libros} honorarios={honorarios}
           cfg={conta} onCfg={setConta} controles={controles} boletas={boletas} /> : sinDatos('La contabilidad se arma sola cuando cargas documentos.'))}

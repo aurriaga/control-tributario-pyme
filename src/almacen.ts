@@ -21,7 +21,7 @@ export async function iniciarAlmacen() {
   try { actual = await crearAlmacen(await backendIndexedDB(), localStorage, () => dispatchEvent(new Event('ctp:sin-guardar'))); }
   catch { actual = null; }
 }
-export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'contabilidad', 'boletas', 'f22', 'conciliacion'] as const;
+export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'contabilidad', 'boletas', 'f22', 'conciliacion', 'bandeja'] as const;
 const LISTA = 'ctp.empresas', ACTIVA = 'ctp.activa';
 
 export const claveDe = (rut: string, dato: string) => `ctp.${rut}.${dato}`;
