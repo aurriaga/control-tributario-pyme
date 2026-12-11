@@ -1,21 +1,23 @@
-/* Control Tributario: papel azulado, tinta de timbre añil y colores con significado (cuadra, revisar, falta). */
+/* Control Tributario, opción A "por tareas": fondo claro azulado, tarjetas blancas redondeadas, verde azulado como acento
+   y colores con significado (cuadra, revisar, falta). Una sola familia, Nunito, cercana y fácil de leer. */
 :root {
-  --papel: #eef1f8; --hoja: #ffffff; --grafito: #1e2230; --tenue: #5d6479; --linea: #d8dde9;
-  --anil: #3341c8; --anil-suave: #e3e6fb; --verde: #1f8a5b; --ambar: #b77a00; --rojo: #c8384f;
-  --sombra: 0 1px 0 #d2d8e6, 0 12px 28px -18px rgba(30, 34, 48, .45);
-  --titulo: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --texto: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --papel: #f4f7fb; --hoja: #ffffff; --grafito: #14213d; --tenue: #55627a; --linea: #e3e8f0;
+  --anil: #0f766e; --anil-suave: #e3f4f1; --verde: #15803d; --ambar: #b45309; --rojo: #b91c1c;
+  --sombra: 0 1px 2px rgba(20, 33, 61, .06), 0 10px 28px -12px rgba(20, 33, 61, .14);
+  --titulo: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --texto: 'Nunito', 'Segoe UI', system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --papel: #11141d; --hoja: #1a1f2c; --grafito: #e8ebf4; --tenue: #a3aac0; --linea: #2b3244;
-    --anil: #8f99ff; --anil-suave: #262c4d; --verde: #4cc58e; --ambar: #f0b43c; --rojo: #ff7d8f;
-    --sombra: 0 1px 0 #232a3a, 0 12px 28px -18px rgba(0, 0, 0, .8); color-scheme: dark; }
+  :root { --papel: #0f1a2c; --hoja: #17243a; --grafito: #eef3fa; --tenue: #a9b6cb; --linea: #2a3a55;
+    --anil: #2dd4bf; --anil-suave: #123a3c; --verde: #4ade80; --ambar: #fbbf24; --rojo: #fca5a5;
+    --sombra: 0 1px 0 #22314a, 0 12px 28px -18px rgba(0, 0, 0, .8); color-scheme: dark; }
+  .boton, .menu-lateral button.activo, .pestanas button.activa, #recorrido-globo .sig, .asis-msj.yo, .timbre-logo { color: #062b27 !important; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--papel); color: var(--grafito); }
 body { font: 17px/1.55 var(--texto); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--titulo); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 800; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--anil); outline-offset: 2px; border-radius: 4px; }
 .app { max-width: 1180px; margin: 0 auto; padding: 20px 20px 80px; }
@@ -26,8 +28,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Marca y barra */
 .marca { display: flex; align-items: center; gap: 10px; font: 700 18px var(--titulo); }
-.timbre-logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 3px double var(--anil);
-  color: var(--anil); font: 800 14px var(--titulo); transform: rotate(-8deg); }
+.timbre-logo { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--anil);
+  color: #fff; font: 800 15px var(--titulo); }
 .barra { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 6px 0 22px; }
 .empresa { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-left: auto; color: var(--tenue); font-size: 15px; }
 .empresa strong { color: var(--grafito); }
@@ -83,7 +85,7 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes timbrar { from { transform: rotate(-7deg) scale(1.9); opacity: 0; } to { transform: rotate(-7deg) scale(1); opacity: .9; } }
 
 /* Libros cargados */
-.libros { margin-top: 44px; background: var(--hoja); border-radius: 20px; padding: 26px 28px; box-shadow: var(--sombra); }
+.libros { margin-top: 44px; background: var(--hoja); border-radius: 20px; padding: 24px 26px; box-shadow: var(--sombra); }
 .libros h2 { margin-bottom: 14px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th { text-align: left; font-weight: 700; color: var(--tenue); border-bottom: 2px solid var(--linea); padding: 8px 10px; white-space: nowrap; }
@@ -307,30 +309,58 @@ tr.anulada td.estado-doc { text-decoration: none; }
 #recorrido-globo .salir { background: none; color: var(--tenue); text-decoration: underline; padding: 9px 6px; }
 @media print { #recorrido-marco, #recorrido-globo { display: none !important; } }
 
-/* Marco con menú lateral: una sección a la vez */
-.app-marco { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
-.menu-lateral { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
-  padding: 20px 14px; background: var(--hoja); border-right: 1px solid var(--linea); }
-.menu-lateral .marca { padding: 0 6px; }
-.empresa-menu { display: grid; gap: 2px; padding: 10px 10px 12px; border-radius: 12px; background: var(--papel); font-size: 14px; }
-.empresa-menu strong { font: 700 15px var(--titulo); overflow-wrap: anywhere; }
-.empresa-menu span { color: var(--tenue); }
-.menu-lateral ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.menu-lateral button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 0; border-radius: 10px;
-  background: none; color: var(--grafito); font-size: 15px; text-align: left; cursor: pointer; }
+/* Marco: menú arriba por áreas (como los ERP) y, debajo, las secciones del área elegida */
+.app-marco { min-height: 100vh; }
+.menu-lateral { position: sticky; top: 0; z-index: 5; background: var(--hoja); border-bottom: 1px solid var(--linea); box-shadow: 0 1px 2px rgba(20, 33, 61, .04); }
+.cabecera { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; padding: 12px 28px 6px; }
+.cabecera .marca { margin-right: auto; }
+.empresa-menu { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.empresa-menu label { font-size: 13px; color: var(--tenue); font-weight: 700; }
+.empresa-menu select { padding: 7px 12px; border-radius: 999px; border: 2px solid var(--linea); background: var(--papel); font: 700 14px var(--titulo); color: var(--grafito); max-width: 260px; }
+.empresa-menu span { color: var(--tenue); white-space: nowrap; }
+.menu-lateral ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
+.menu-lateral button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: none; color: var(--grafito); font: 700 15px var(--texto); white-space: nowrap; cursor: pointer; }
 .menu-lateral button:hover:not(:disabled) { background: var(--papel); }
-.menu-lateral button.activo { background: var(--anil); color: #fff; font-weight: 700; }
+.menu-lateral button.activo { background: var(--anil); color: #fff; }
 .menu-lateral button:disabled { opacity: .45; cursor: not-allowed; }
 .menu-lateral .icono { flex: none; }
-.menu-lateral .contador { margin-left: auto; min-width: 26px; padding: 1px 7px; border-radius: 999px; background: var(--ambar); color: #fff; font-size: 12px; text-align: center; }
+.menu-lateral .contador { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--ambar); color: #fff; font-size: 12px; text-align: center; }
 .menu-lateral button.activo .contador { background: #fff; color: var(--anil); }
-.menu-pie { margin-top: auto; display: grid; gap: 2px; padding-top: 12px; border-top: 1px solid var(--linea); }
-.menu-pie button { font-size: 14px; color: var(--tenue); }
-.contenido { padding: 24px 28px 80px; max-width: 1180px; width: 100%; }
+.menu-lateral nav { max-width: 1240px; margin: 0 auto; padding: 4px 24px 10px; overflow-x: auto; }
+.menu-lateral .subareas { padding-top: 0; }
+.subareas ul { gap: 6px; }
+.subareas button { min-height: 38px; padding: 0 14px; font-size: 14px; background: var(--papel); }
+.subareas button.activo { background: var(--anil-suave); color: var(--anil); box-shadow: inset 0 0 0 2px var(--anil); }
+.subareas button.activo .contador { background: var(--ambar); color: #fff; }
+.resumen-menu { box-shadow: inset 0 0 0 2px var(--linea); }
+.menu-pie { position: relative; }
+.menu-pie summary { list-style: none; cursor: pointer; min-height: 42px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px;
+  font-weight: 700; font-size: 15px; box-shadow: inset 0 0 0 2px var(--linea); }
+.menu-pie summary::-webkit-details-marker { display: none; }
+.menu-pie[open] summary { background: var(--papel); }
+.menu-pie-lista { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; display: grid; gap: 2px; min-width: 230px; padding: 8px;
+  background: var(--hoja); border-radius: 16px; box-shadow: 0 16px 40px -12px rgba(20, 33, 61, .3); border: 1px solid var(--linea); }
+.menu-pie-lista button { width: 100%; justify-content: flex-start; color: var(--grafito); font-size: 14px; }
+
+/* Inicio: lo que se puede hacer hoy, como en el panel por tareas de los ERP */
+.tareas-dia { background: var(--hoja); border-radius: 20px; padding: 22px 24px; box-shadow: var(--sombra); margin-bottom: 24px; }
+.tareas-dia h2 { font-size: 24px; margin-bottom: 14px; }
+.tareas-dia ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.tareas-dia button { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 16px; border: 0; border-radius: 16px;
+  background: var(--papel); color: var(--grafito); text-align: left; cursor: pointer; }
+.tareas-dia button:hover { box-shadow: inset 0 0 0 2px var(--anil); }
+.tarea-icono { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--anil-suave); color: var(--anil); }
+.tarea-texto { display: grid; gap: 2px; }
+.tarea-texto b { font-size: 16px; font-weight: 800; }
+.tarea-texto span { font-size: 14px; color: var(--tenue); }
+.contenido { padding: 28px 28px 80px; max-width: 1240px; width: 100%; margin: 0 auto; }
 .contenido > :first-child { margin-top: 0; }
 .contenido > .libros { margin-top: 24px; }
 .contenido > .libros:first-child, .contenido > .alerta-guardado + .libros { margin-top: 0; }
-.llamado { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-left: 6px solid var(--ambar); }
+.llamado { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: #fef3c7; color: #5c2d04; box-shadow: none; }
+.llamado .vacio { color: #7a3d06; }
+@media (prefers-color-scheme: dark) { .llamado { background: #3d2e0e; color: #fde68a; } .llamado .vacio { color: #fcd34d; } }
 .llamado h2 { font-size: 22px; margin: 0 0 4px; }
 .sin-datos { display: grid; gap: 4px; justify-items: start; }
 .sin-margen { margin: 0; }
@@ -346,21 +376,12 @@ tr.anulada td.estado-doc { text-decoration: none; }
 .reglas select { padding: 5px 8px; border-radius: 8px; border: 2px solid var(--linea); background: var(--papel); max-width: 260px; }
 tr.apagada td { opacity: .5; }
 @media (max-width: 900px) {
-  .app-marco { grid-template-columns: 1fr; }
-  .menu-lateral { position: sticky; top: 0; z-index: 5; height: auto; flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px;
-    overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--linea); }
-  .menu-lateral .marca span:last-child, .empresa-menu { display: none; }
-  .menu-lateral ul, .menu-pie { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; }
-  .menu-lateral button { width: auto; white-space: nowrap; padding: 8px 10px; }
-  .menu-pie button span { display: none; }
+  .cabecera { padding: 10px 16px 4px; gap: 10px; }
+  .empresa-menu label, .empresa-menu span, .resumen-menu span { display: none; }
+  .menu-lateral nav { padding: 4px 12px 8px; }
   .contenido { padding: 16px 16px 60px; }
 }
 @media print { .menu-lateral { display: none !important; } .app-marco { display: block; } .app-marco > *:not(.velo) { display: none !important; } }
-
-/* Selector de empresa */
-.empresa-menu label { font-size: 12px; color: var(--tenue); }
-.empresa-menu select { width: 100%; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--linea); background: var(--hoja); font: 700 14px var(--titulo); color: var(--grafito); }
-@media (max-width: 900px) { .empresa-menu { display: block; padding: 0; background: none; min-width: 150px; } .empresa-menu label, .empresa-menu span { display: none; } }
 
 /* Asistente */
 .asis-abrir { position: fixed; right: 20px; bottom: 20px; z-index: 20; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5); }

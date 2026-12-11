@@ -8,8 +8,9 @@ de Excel con macros.
 
 ## Qué hace hoy
 
-La app se recorre con el **menú de la izquierda**: Inicio, Cargar documentos, Por clasificar, Compras y ventas, Cobrar y pagar,
-Gastos con boleta, IVA y F29, Personal, Banco, Contabilidad y Resumen del año (en el celular, el menú queda arriba).
+La app se recorre con el **menú de arriba, ordenado por áreas** como los ERP: Inicio, Documentos (Cargar documentos, Por clasificar,
+Compras y ventas, Gastos con boleta), Cobrar y pagar, Banco, Impuestos (IVA y F29, Noticias del SII), Contabilidad y Personal.
+El Inicio parte con "¿Qué quieres hacer hoy?" (subir documentos, cuadrar el banco, preparar el F29). Resumen del año y los respaldos están arriba a la derecha.
 
 **Multiempresa**: arriba del menú se elige la empresa o se agrega otra; cada una guarda sus documentos, banco, reglas y
 contabilidad por separado, y abrir el respaldo de otra empresa la agrega sin tocar las demás. Si cargas un archivo de otra empresa registrada, la app

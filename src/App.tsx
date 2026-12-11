@@ -58,6 +58,17 @@ const SELLO: Record<ResultadoLectura['estado'], { texto: string; clase: string }
 export type Vista = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'cartera' | 'gastos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'noticias';
 const MENU: [Vista, string][] = [['inicio', 'Inicio'], ['cargar', 'Cargar documentos'], ['clasificar', 'Por clasificar'], ['documentos', 'Compras y ventas'], ['cartera', 'Cobrar y pagar'], ['gastos', 'Gastos con boleta'],
   ['iva', 'IVA y F29'], ['personal', 'Personal'], ['banco', 'Banco'], ['contabilidad', 'Contabilidad'], ['noticias', 'Noticias del SII']];
+const TITULO = Object.fromEntries(MENU) as Record<Vista, string>;
+/** Menú por áreas, como los ERP (Defontana, Softland): cada área agrupa las pantallas de una misma tarea. */
+const AREAS: { nombre: string; vistas: Vista[] }[] = [
+  { nombre: 'Inicio', vistas: ['inicio'] },
+  { nombre: 'Documentos', vistas: ['cargar', 'clasificar', 'documentos', 'gastos'] },
+  { nombre: 'Cobrar y pagar', vistas: ['cartera'] },
+  { nombre: 'Banco', vistas: ['banco'] },
+  { nombre: 'Impuestos', vistas: ['iva', 'noticias'] },
+  { nombre: 'Contabilidad', vistas: ['contabilidad'] },
+  { nombre: 'Personal', vistas: ['personal'] },
+];
 const vistaDeHash = (): Vista => { const h = location.hash.slice(1) as Vista; return MENU.some(([v]) => v === h) ? h : 'inicio'; };
 
 interface Ficha { id: number; archivo: string; leyendo: boolean; resultado?: ResultadoLectura; file?: File; cargadoEn?: string }
@@ -207,41 +218,71 @@ export default function App() {
   const sinDatos = (texto: string) => <SinDatos texto={texto} onCargar={() => ir('cargar')} />;
   const nombreIcono: Record<Vista, NombreIcono> = { inicio: 'inicio', cargar: 'cargar', clasificar: 'clasificar', documentos: 'documentos', cartera: 'cartera', gastos: 'gastos', iva: 'iva', personal: 'personal', banco: 'banco', contabilidad: 'contabilidad', noticias: 'noticias' };
 
+  const areaActual = AREAS.find(a => a.vistas.includes(vista)) ?? AREAS[0];
+  const tareas: { v: Vista; icono: NombreIcono; titulo: string; detalle: string }[] = [
+    { v: 'cargar', icono: 'cargar', titulo: 'Subir los documentos del mes', detalle: 'RCV, F29, cartolas, facturas o boletas' },
+    { v: 'banco', icono: 'banco', titulo: 'Cuadrar el banco', detalle: pendientes?.banco ? `${pendientes.banco} movimientos sin identificar` : 'Revisa cobros, pagos y la conciliación' },
+    { v: 'iva', icono: 'iva', titulo: 'Preparar el F29', detalle: 'Compara el IVA del libro con lo declarado' },
+  ];
+
   return (
     <div className="app-marco">
-      <aside className="menu-lateral" aria-label="Menú principal">
-        <div className="marca"><span className="timbre-logo" aria-hidden>CT</span><span>Control Tributario</span></div>
-        <div className="empresa-menu">
-          <label htmlFor="sel-empresa">Empresa</label>
-          <select id="sel-empresa" value={empresa.rut} onChange={e => cambiarA(e.target.value)}>
-            {lista.map(x => <option key={x.rut} value={x.rut}>{x.razonSocial}</option>)}
-            <option value="__nueva">＋ Agregar empresa…</option>
-          </select>
-          <span>RUT {empresa.rut}{lista.length > 1 ? ` · ${lista.length} empresas` : ''}</span>
-        </div>
-        <nav><ul>
-          {MENU.map(([v, t]) => (
-            <li key={v}><button className={vista === v ? 'activo' : ''} aria-current={vista === v ? 'page' : undefined} onClick={() => ir(v)}>
-              <Icono n={nombreIcono[v]} /><span>{t}</span>
-              {v === 'clasificar' && pendientes && pendientes.total > 0 && <b className="contador" aria-label={`${pendientes.total} por clasificar`}>{pendientes.total}</b>}
-            </button></li>))}
-          <li><button className="resumen-menu" onClick={() => setVerResumen(true)} disabled={!hay} title={hay ? 'Ver cómo va la empresa en el año' : 'Carga documentos para ver el resumen'}>
-            <Icono n="resumen" /><span>Resumen del año</span></button></li>
-        </ul></nav>
-        <div className="menu-pie">
-          <button onClick={iniciarRecorrido}><Icono n="ayuda" /><span>¿Cómo funciona?</span></button>
-          <button onClick={guardarRespaldo} title="Descarga un archivo con todo lo cargado, para guardarlo o llevarlo a otro computador"><Icono n="guardar" /><span>Guardar respaldo</span></button>
-          <button onClick={() => respaldoRef.current?.click()}><Icono n="abrir" /><span>Abrir respaldo</span></button>
+      <header className="menu-lateral">
+        <div className="cabecera">
+          <div className="marca"><span className="timbre-logo" aria-hidden>CT</span><span>Control Tributario</span></div>
+          <div className="empresa-menu">
+            <label htmlFor="sel-empresa">Empresa</label>
+            <select id="sel-empresa" value={empresa.rut} onChange={e => cambiarA(e.target.value)}>
+              {lista.map(x => <option key={x.rut} value={x.rut}>{x.razonSocial}</option>)}
+              <option value="__nueva">＋ Agregar empresa…</option>
+            </select>
+            <span>RUT {empresa.rut}{lista.length > 1 ? `, ${lista.length} empresas` : ''}</span>
+          </div>
+          <button className="resumen-menu" onClick={() => setVerResumen(true)} disabled={!hay} title={hay ? 'Ver cómo va la empresa en el año' : 'Carga documentos para ver el resumen'}>
+            <Icono n="resumen" /><span>Resumen del año</span></button>
+          <details className="menu-pie">
+            <summary>Más opciones</summary>
+            <div className="menu-pie-lista" onClick={e => { const d = e.currentTarget.parentElement; if (d instanceof HTMLDetailsElement) d.open = false; }}>
+              <button onClick={iniciarRecorrido}><Icono n="ayuda" /><span>¿Cómo funciona?</span></button>
+              <button onClick={guardarRespaldo} title="Descarga un archivo con todo lo cargado, para guardarlo o llevarlo a otro computador"><Icono n="guardar" /><span>Guardar respaldo</span></button>
+              <button onClick={() => respaldoRef.current?.click()}><Icono n="abrir" /><span>Abrir respaldo</span></button>
+              <button onClick={() => setAgregando(true)}><Icono n="cambiar" /><span>Agregar empresa</span></button>
+              <button onClick={quitarEsta}><Icono n="cambiar" /><span>Quitar esta empresa</span></button>
+            </div>
+          </details>
           <input ref={respaldoRef} type="file" accept=".json,application/json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) abrirRespaldo(f); e.target.value = ''; }} />
-          <button onClick={() => setAgregando(true)}><Icono n="cambiar" /><span>Agregar empresa</span></button>
-          <button onClick={quitarEsta}><Icono n="cambiar" /><span>Quitar esta empresa</span></button>
         </div>
-      </aside>
+        <nav aria-label="Menú principal"><ul className="areas">
+          {AREAS.map(a => {
+            const activa = a.vistas.includes(vista);
+            return (<li key={a.nombre}><button className={activa ? 'activo' : ''} aria-current={activa ? 'page' : undefined} onClick={() => ir(a.vistas[0])}>
+              <span>{a.nombre}</span>
+              {a.vistas.includes('clasificar') && pendientes && pendientes.total > 0 && <b className="contador" aria-label={`${pendientes.total} por clasificar`}>{pendientes.total}</b>}
+            </button></li>);
+          })}
+        </ul></nav>
+        {areaActual.vistas.length > 1 && (
+          <nav className="subareas" aria-label={`Secciones de ${areaActual.nombre}`}><ul>
+            {areaActual.vistas.map(v => (
+              <li key={v}><button className={vista === v ? 'activo' : ''} aria-current={vista === v ? 'page' : undefined} onClick={() => ir(v)}>
+                <Icono n={nombreIcono[v]} /><span>{TITULO[v]}</span>
+                {v === 'clasificar' && pendientes && pendientes.total > 0 && <b className="contador" aria-label={`${pendientes.total} por clasificar`}>{pendientes.total}</b>}
+              </button></li>))}
+          </ul></nav>)}
+      </header>
 
       <main className="contenido">
         {sinGuardar && <p className="alerta-guardado" role="alert">El navegador no pudo guardar los últimos cambios (sin espacio o almacenamiento bloqueado). Descarga un respaldo antes de cerrar la página.</p>}
 
         {vista === 'inicio' && (<>
+          <section className="tareas-dia" aria-labelledby="tareas-titulo">
+            <h2 id="tareas-titulo">¿Qué quieres hacer hoy?</h2>
+            <ul>{tareas.map(t => (
+              <li key={t.v}><button onClick={() => ir(t.v)}>
+                <span className="tarea-icono"><Icono n={t.icono} /></span>
+                <span className="tarea-texto"><b>{t.titulo}</b><span>{t.detalle}</span></span>
+              </button></li>))}</ul>
+          </section>
           {pendientes && pendientes.total > 0 && (
             <section className="libros llamado">
               <div><h2>Tienes {pendientes.total} cosas por clasificar</h2>
