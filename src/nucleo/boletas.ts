@@ -93,8 +93,9 @@ export function leerBoleta(texto: string, archivo: string): { boleta: Boleta | n
   const titulo = /^(boleta|voucher|comprobante|ticket|r\.?u\.?t|giro|direcci|fecha|total|sii|s\.i\.i|n[°ºo]|folio)/i;
   const comercio = lineas.find(l => /[a-záéíóúñ]{3,}/i.test(l) && !titulo.test(l) && !UN_RUT.test(l) && !/^\d/.test(l)) ?? '';
   // Total: la línea "TOTAL" (no subtotal) con el monto más alto; si no hay, el monto con $ más alto
-  let total = 0;
+  let total = 0, conLineaTotal = false;
   for (const l of lineas) if (/\btotal\b/i.test(l) && !/sub\s*total/i.test(l)) {
+    conLineaTotal = true;
     const montos = [...l.matchAll(/\$?\s*(\d{1,3}(?:[.,]\d{3})+|\d+)(?![\d/])/g)].map(m => parseMonto(m[1].replace(/,/g, '.')));
     for (const v of montos) if (v > total) total = v;
   }
@@ -102,8 +103,12 @@ export function leerBoleta(texto: string, archivo: string): { boleta: Boleta | n
   const fecha = fechaEnTexto(texto);
   const faltan = [!fecha && 'la fecha', !total && 'el total', !comercio && 'el comercio'].filter(Boolean) as string[];
   if (!total && !fecha) return { boleta: null, faltan };
+  // Avisos de la lectura: un total que no salió de la línea TOTAL, o un papel que dice ser factura (da crédito fiscal)
+  const avisos = ['Leída de la imagen: revisa las cifras.'];
+  if (total && !conLineaTotal) avisos.push('No se encontró la línea TOTAL: el total es el monto más alto con $, confírmalo.');
+  if (/factura/i.test(texto) && !/boleta/i.test(texto)) avisos.push('El papel dice "factura": si lo es, cárgala en compras para usar el crédito fiscal del IVA.');
   const boleta = nuevaBoleta({ fecha, total, tipo, numero, comercio: comercio.slice(0, 80), rutEmisor, medioPago: medioEnTexto(texto), archivo,
-    observacion: 'Leída de la imagen: revisa las cifras.' });
+    observacion: avisos.join(' ') });
   return { boleta, faltan };
 }
 

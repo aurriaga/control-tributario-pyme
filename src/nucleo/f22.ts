@@ -43,7 +43,10 @@ export function compararPPM(f: F22, f29s: F29[]) {
   const anio = String(Number(f.anioTributario) - 1);
   const del = [...f29PorPeriodo(f29s).values()].filter(x => x.periodo.startsWith(anio + '-'));
   const ppmF29 = del.reduce((s, x) => s + (x.codigos['062'] ?? 0), 0);
-  const linea = f.lineas.find(l => /pagos?\s+provisionales|\bppm\b/i.test(l.glosa) && l.valor > 0);
+  // Primero la línea con código 36 (PPM en el F22); si no está, la primera línea cuya glosa hable de PPM.
+  // Confianza media: el código puede cambiar de un año tributario a otro.
+  const ppm = (l: LineaF22) => /pagos?\s+provisionales|\bppm\b/i.test(l.glosa) && l.valor > 0;
+  const linea = f.lineas.find(l => l.codigo === '36' && ppm(l)) ?? f.lineas.find(ppm);
   return { anioComercial: anio, meses: del.length, ppmF29, linea, diferencia: linea ? linea.valor - ppmF29 : null };
 }
 

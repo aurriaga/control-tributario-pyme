@@ -5,6 +5,8 @@ import type { Documento, Empresa } from './rcv';
 import type { Movimiento } from './cartola';
 import type { F29 } from './f29';
 import type { LibroRemuneraciones, MesHonorarios } from './remuneraciones';
+import type { Boleta } from './boletas';
+import type { F22 } from './f22';
 import { normalizar } from './texto';
 import { calcularDV, formatearRUT, rutValido } from './rut';
 import { CATEGORIAS, rutsConDV, rutsEnTexto, sugerirCruces, type Sugerencia } from './cruce';
@@ -62,7 +64,7 @@ export function coincide(m: Movimiento, r: ReglaRobot): boolean {
 }
 
 // ------------------------------------------------------------------ aplicar la memoria
-export interface Datos { docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[] }
+export interface Datos { docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; boletas?: Boleta[]; f22s?: F22[] }
 export interface Aplicada { docs: Documento[]; movs: Movimiento[]; cfg: ConfigContable; cuenta: Record<string, number> }
 
 export function aplicarMemoria(d: Datos, mem: MemoriaContable): Aplicada {
@@ -111,7 +113,7 @@ const fechaTxt = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.
  *  transitorias (agrupados por glosa parecida), cruces de confianza media o baja, proveedores sin categoría y
  *  documentos con observaciones. */
 export function buscarDudas(a: Aplicada, d: Datos, mem: MemoriaContable, sugerencias: Sugerencia[]): Duda[] {
-  const r = contabilidad({ empresa: mem.empresa.rut, docs: a.docs, f29s: d.f29s, movs: a.movs, libros: d.libros, honorarios: d.honorarios }, a.cfg);
+  const r = contabilidad({ empresa: mem.empresa.rut, docs: a.docs, f29s: d.f29s, movs: a.movs, libros: d.libros, honorarios: d.honorarios, boletas: d.boletas }, a.cfg);
   const transitorios = new Set(r.diario.filter(f => f.origen === 'Banco' && (f.codigo === 1199 || f.codigo === 2190)).map(f => f.clave.slice(2)));
   const conSug = new Map(sugerencias.map(s => [s.movimiento, s]));
   const dudas: Duda[] = [];
@@ -228,6 +230,6 @@ export function revisar(d: Datos, mem0: MemoriaContable, hoy?: string) {
   if (n) a = aplicarMemoria(d, mem);
   const pendientes = sugerirCruces(a.movs, a.docs, d.f29s, mem.empresa.rut).sugerencias.filter(s => s.confianza !== 'Alta' || !mem.politica.aceptarCrucesAlta);
   const dudas = buscarDudas(a, d, mem, pendientes);
-  const conta = contabilidad({ empresa: mem.empresa.rut, docs: a.docs, f29s: d.f29s, movs: a.movs, libros: d.libros, honorarios: d.honorarios }, a.cfg);
+  const conta = contabilidad({ empresa: mem.empresa.rut, docs: a.docs, f29s: d.f29s, movs: a.movs, libros: d.libros, honorarios: d.honorarios, boletas: d.boletas }, a.cfg);
   return { mem, aplicada: a, altasAceptadas: n, dudas, conta };
 }

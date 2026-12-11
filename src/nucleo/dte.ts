@@ -75,14 +75,20 @@ export function leerXmlDTE(xml: string): DteLeido[] {
 export interface FacturasLeidas { documentos: Documento[]; boletasEmitidas: number; ajenos: number; avisos: string[] }
 
 /** Pasa los DTE leídos a documentos de compras (si la empresa es el receptor) o de ventas (si es el emisor). */
+/** Libro de un documento según quién lo emite. La factura de compra (46) la emite el comprador (agente retenedor):
+ *  si la emitió la empresa es una compra, y si la recibió, una venta. Fuente: SII, preguntas frecuentes de la factura
+ *  de compra electrónica (001_003_6531). Confianza alta. */
+export const libroDe = (tipoDoc: number, emitidaPorEmpresa: boolean): 'VENTA' | 'COMPRA' =>
+  (tipoDoc === 46 ? !emitidaPorEmpresa : emitidaPorEmpresa) ? 'VENTA' : 'COMPRA';
+
 export function dteADocumentos(dtes: DteLeido[], empresas: Empresa[], archivo: string): FacturasLeidas {
   const r: FacturasLeidas = { documentos: [], boletasEmitidas: 0, ajenos: 0, avisos: [] };
   for (const x of dtes) {
     const emisora = esEmpresa(x.rutEmisor, empresas), receptora = esEmpresa(x.rutReceptor, empresas);
     if (!emisora && !receptora) { r.ajenos++; continue; }
-    const libro = emisora ? 'VENTA' : 'COMPRA', empresa = (emisora ?? receptora)!.rut;
+    const libro = libroDe(x.tipoDoc, !!emisora), empresa = (emisora ?? receptora)!.rut;
     const c: CamposFactura = { libro, tipoDoc: x.tipoDoc, folio: x.folio, fechaEmision: x.fechaEmision, fechaVencimiento: x.fechaVencimiento || undefined,
-      rutContraparte: libro === 'VENTA' ? x.rutReceptor : x.rutEmisor, razonSocial: libro === 'VENTA' ? x.razonReceptor : x.razonEmisor,
+      rutContraparte: emisora ? x.rutReceptor : x.rutEmisor, razonSocial: emisora ? x.razonReceptor : x.razonEmisor,
       exento: x.exento, neto: x.neto, iva: x.iva, total: x.total || undefined, otrosImpuestos: x.otros };
     if (x.tipoDoc === 39 || x.tipoDoc === 41) { r.boletasEmitidas++; continue; }   // las boletas emitidas entran por el resumen del RCV de ventas
     const obs = revisarFactura({ ...c, iva: x.iva || undefined });
@@ -121,8 +127,9 @@ export function leerFacturaTexto(texto: string, empresas: Empresa[]): { campos: 
   const ruts = [...new Set([...texto.matchAll(/\b(\d{1,2}\.?\d{3}\.?\d{3}\s?-\s?[\dkK])\b/g)].map(m => formatearRUT(m[1].replace(/\s/g, ''))).filter(rutValido))];
   const emisor = ruts[0] ?? '';
   const propia = ruts.find(r => esEmpresa(r, empresas));
-  const libro: 'VENTA' | 'COMPRA' = propia && mismoRut(propia, emisor) ? 'VENTA' : 'COMPRA';
-  const contraparte = libro === 'VENTA' ? ruts.find(r => !mismoRut(r, emisor)) ?? '' : emisor;
+  const emitida = !!propia && mismoRut(propia, emisor);
+  const libro = libroDe(tipoDoc, emitida);
+  const contraparte = emitida ? ruts.find(r => !mismoRut(r, emisor)) ?? '' : emisor;
   const folio = Number(texto.match(/(?:N[°ºo]|FOLIO)\s*[:.]?\s*(\d{1,10})\b/i)?.[1] ?? 0);
   const neto = montoTras(texto, /monto\s+neto\s*[:$]?\s*\$?\s*([\d.]+)/i);
   const exento = montoTras(texto, /(?:monto\s+)?exento\s*[:$]?\s*\$?\s*([\d.]+)/i);
@@ -133,7 +140,7 @@ export function leerFacturaTexto(texto: string, empresas: Empresa[]): { campos: 
   const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const receptor = texto.match(/se[ñn]or(?:\(es\)|es)?\s*[:.]?\s*([^\n]{3,80})/i)?.[1].trim() ?? '';
   const nombreEmisor = lineas.find(l => /[a-záéíóúñ]{3,}/i.test(l) && !/factura|nota de|r\.?u\.?t|s\.?i\.?i|giro|fecha|direcci|n[°ºo]\s*\d/i.test(l)) ?? '';
-  const campos: CamposFactura = { libro, tipoDoc, folio, fechaEmision: fechaEnTexto(texto), rutContraparte: contraparte, razonSocial: libro === 'VENTA' ? receptor : nombreEmisor,
+  const campos: CamposFactura = { libro, tipoDoc, folio, fechaEmision: fechaEnTexto(texto), rutContraparte: contraparte, razonSocial: emitida ? receptor : nombreEmisor,
     exento, neto, iva: ivaTxt ? parseMonto(ivaTxt) : undefined, total: total || undefined };
   const faltan = [!tipoDoc && 'el tipo de documento', !folio && 'el folio', !campos.fechaEmision && 'la fecha', !contraparte && 'el RUT de la contraparte', !(neto + exento) && 'el neto'].filter(Boolean) as string[];
   if (!propia) return { campos: null, faltan, ajena: ruts.length > 1, empresa: '' };

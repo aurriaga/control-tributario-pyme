@@ -114,3 +114,16 @@ describe('boletas en la contabilidad', () => {
     expect(r.asientos.filter(a => a.origen === 'Boletas')).toHaveLength(2);
   });
 });
+
+describe('correcciones de la auditoría', () => {
+  it('una boleta pagada con tarjeta de crédito no entra al libro de la cuenta corriente', () => {
+    const bol = [nuevaBoleta({ fecha: '2026-07-09', total: 15000, medioPago: 'Crédito', comercio: 'LIBRERÍA' }), nuevaBoleta({ fecha: '2026-07-09', total: 4000, medioPago: 'Transferencia', comercio: 'FLETE' })];
+    expect(partidasLibro([], [], bol).map(x => x.monto)).toEqual([-4000]);
+  });
+  it('un F29 pagado atrasado se busca por el total con recargo (código 94)', () => {
+    const f29: F29 = { periodo: '2026-06', folio: '9', rut: EMP, fechaPresentacion: '25/07/2026', tipo: 'Primitiva', codigos: { '91': 30000, '94': 31250 }, archivo: '' };
+    const p = partidasLibro([], [f29]);
+    expect(p[0]).toMatchObject({ origen: 'F29', monto: -31250 });
+    expect(p[0].glosa).toMatch(/con recargo/);
+  });
+});

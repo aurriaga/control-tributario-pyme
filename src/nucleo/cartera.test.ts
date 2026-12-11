@@ -48,3 +48,26 @@ describe('cartera', () => {
     expect(carteraCSV(c)).toContain('POR PAGAR');
   });
 });
+
+describe('Ley 21.131: recepción, registro y mora', () => {
+  it('el vencimiento se cuenta desde la recepción de la factura', () => {
+    const c = cartera([doc({ folio: 8, fechaEmision: '2026-10-01', fechaRecepcion: '2026-10-11', plazoDias: 30 })], HOY);
+    expect(c.cobrar.filas[0]).toMatchObject({ recepcion: '2026-10-11', vence: '2026-11-10', diasAtraso: 31 });
+  });
+  it('un plazo sobre 30 días avisa el acuerdo por escrito y el registro del Ministerio de Economía', () => {
+    const c = cartera([doc({ folio: 9, fechaEmision: '2026-12-10', plazoDias: 45 })], HOY);
+    expect(c.cobrar.filas[0].alerta).toMatch(/registro del Ministerio de Economía/);
+    expect(c.cobrar.filas[0].alerta).toMatch(/rige el plazo de 30 días/);
+  });
+  it('en mora suma la comisión del 1% y, con tasa, el interés por días de atraso (base 360)', () => {
+    const docs = [doc({ folio: 1, fechaEmision: '2026-10-01', plazoDias: 30 }), doc({ folio: 2, fechaEmision: '2026-12-01', plazoDias: 30 })];
+    const sin = cartera(docs, HOY);
+    expect(sin.cobrar.filas.find(f => f.folio === 1)).toMatchObject({ comision: 1190, interes: null });
+    expect(sin.cobrar.filas.find(f => f.folio === 2)).toMatchObject({ comision: 0 });
+    expect(sin.cobrar.comision).toBe(1190);
+    const con = cartera(docs, HOY, { tasaAnual: 36 });
+    expect(con.cobrar.filas.find(f => f.folio === 1)!.interes).toBe(Math.round(119000 * 0.36 * 41 / 360));
+    expect(con.cobrar.interes).toBe(Math.round(119000 * 0.36 * 41 / 360));
+    expect(carteraCSV(con)).toContain('Comisión 1%');
+  });
+});

@@ -90,3 +90,25 @@ describe('reconocimiento de facturas y boletas', () => {
     expect(clasificar('foto.jpg', contenido('SUPERMERCADO\nBOLETA\nTOTAL 12.990', 'imagen', true)).tipo).toBe('BOLETA');
   });
 });
+
+describe('correcciones de la auditoría', () => {
+  it('la factura de compra (46) emitida por la empresa es una compra, y la recibida es una venta', () => {
+    const emitida = dteADocumentos(leerXmlDTE(xml('77777777-7', '22222222-2', 46, 55)), empresas, 'fc.xml').documentos[0];
+    expect(emitida).toMatchObject({ libro: 'COMPRA', tipoDoc: 46, rutContraparte: '22.222.222-2', estado: 'POR PAGAR' });
+    const recibida = dteADocumentos(leerXmlDTE(xml('22222222-2', '77777777-7', 46, 56)), empresas, 'fc.xml').documentos[0];
+    expect(recibida).toMatchObject({ libro: 'VENTA', tipoDoc: 46, rutContraparte: '22.222.222-2', estado: 'POR COBRAR' });
+  });
+  it('el PPM del F22 se busca primero en el código 36, aunque otra línea hable antes de PPM', () => {
+    const t = `AÑO TRIBUTARIO 2026\n  30   Crédito por PPM de utilidades absorbidas        50.000\n  36   Pagos provisionales mensuales (PPM)        1.200.000\nPresentado 28/04/2026`;
+    expect(compararPPM(leerF22(t, 'F22.pdf')!, []).linea).toMatchObject({ codigo: '36', valor: 1200000 });
+  });
+  it('la boleta leída avisa si el total no salió de la línea TOTAL o si el papel dice factura', () => {
+    const sinTotal = leerBoleta('MINIMARKET FICTICIO\nBOLETA ELECTRONICA\n05/11/2026\nPan $ 2.500\nLeche $ 1.200', 'foto.jpg').boleta!;
+    expect(sinTotal.total).toBe(2500);
+    expect(sinTotal.observacion).toMatch(/No se encontró la línea TOTAL/);
+    const factura = leerBoleta('FERRETERIA FICTICIA\nFACTURA ELECTRONICA\n05/11/2026\nTOTAL $ 11.900', 'foto.jpg').boleta!;
+    expect(factura.observacion).toMatch(/dice "factura"/);
+    const normal = leerBoleta('MINIMARKET FICTICIO\nBOLETA ELECTRONICA\n05/11/2026\nTOTAL $ 3.700', 'foto.jpg').boleta!;
+    expect(normal.observacion).toBe('Leída de la imagen: revisa las cifras.');
+  });
+});

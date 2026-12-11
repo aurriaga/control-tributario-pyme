@@ -1,7 +1,7 @@
 // Conciliación bancaria formal: el libro (lo registrado como cobrado o pagado) contra la cartola del banco.
 // Equivale a ConciliarInterno/ReconstruirLibro de modConciliacion.bas del Excel:
 //   - el libro se arma con las facturas cobradas o pagadas (por su fecha de pago), los pagos del F29, los gastos con
-//     boleta que no se pagaron en efectivo y las partidas que el usuario agrega a mano;
+//     boleta pagados con débito o transferencia y las partidas que el usuario agrega a mano;
 //   - cada movimiento del banco busca su partida: primero por el vínculo con la factura, después por monto con una
 //     tolerancia de días;
 //   - lo que queda del banco es CARGO/ABONO NO REGISTRADO (o CLASIFICADO, si una regla ya dijo qué es) y lo que queda
@@ -56,10 +56,14 @@ export function partidasLibro(docs: Documento[], f29s: F29[], boletas: Boleta[] 
       glosa: `${d.libro === 'VENTA' ? 'Cobro' : 'Pago'} ${NOMBRE_DOC[d.tipoDoc] ?? `documento ${d.tipoDoc}`} N° ${d.folio} - ${d.razonSocial}` });
   }
   for (const f of f29PorPeriodo(f29s).values()) {
-    const total = f.codigos['91'] ?? 0, fecha = fechaISO(f.fechaPresentacion);
-    if (total > 0 && fecha) p.push({ id: `F29|${f.periodo}`, fecha, origen: 'F29', monto: -total, glosa: `Pago F29 ${f.periodo} (folio ${f.folio})` });
+    // Código 91: total a pagar dentro del plazo. Si se pagó atrasado, el banco descuenta el código 94 (total a pagar
+    // con recargo: 91 más reajuste, intereses y multas). Confianza media en el código 94.
+    const recargo = f.codigos['94'] ?? 0, total = recargo > 0 ? recargo : f.codigos['91'] ?? 0, fecha = fechaISO(f.fechaPresentacion);
+    if (total > 0 && fecha) p.push({ id: `F29|${f.periodo}`, fecha, origen: 'F29', monto: -total,
+      glosa: `Pago F29 ${f.periodo} (folio ${f.folio})${recargo > 0 ? ', con recargo' : ''}` });
   }
-  for (const b of boletas) if (b.estado === 'VIGENTE' && b.medioPago !== 'Efectivo' && b.total > 0 && b.fecha)
+  // Las boletas pagadas con tarjeta de crédito no pasan por la cuenta corriente: salen en el estado de la tarjeta
+  for (const b of boletas) if (b.estado === 'VIGENTE' && b.medioPago !== 'Efectivo' && b.medioPago !== 'Crédito' && b.total > 0 && b.fecha)
     p.push({ id: refBoleta(b), fecha: b.fecha, origen: 'Boleta', monto: -b.total, glosa: `Gasto con boleta: ${b.comercio || 'comercio'}${b.numero ? ` N° ${b.numero}` : ''} (${b.medioPago.toLowerCase()})` });
   for (const m of manuales) if (m.monto && m.fecha) p.push({ id: `MAN|${m.id}`, fecha: m.fecha, origen: 'Manual', monto: m.monto, glosa: m.glosa || 'Partida manual' });
   return p;

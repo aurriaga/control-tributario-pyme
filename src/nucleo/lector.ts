@@ -206,7 +206,8 @@ export async function leerArchivo(nombre: string, bytes: Uint8Array, ctx: Contex
     res.estado = 'leido'; res.boletas = [b];
     res.titulo = `Boleta${b.comercio ? ' de ' + b.comercio : ''}`;
     res.mensaje = `Se cargó como gasto con boleta: $${b.total.toLocaleString('de-DE')}${b.fecha ? ` del ${b.fecha.split('-').reverse().join('-')}` : ''}${b.medioPago !== 'Otro' ? `, pagada con ${b.medioPago.toLowerCase()}` : ''}.`
-      + (r.faltan.length ? ` Falta ${r.faltan.join(' y ')}: complétalo en "Gastos con boleta".` : ' Revisa las cifras y elige la categoría en "Gastos con boleta".');
+      + (r.faltan.length ? ` Falta ${r.faltan.join(' y ')}: complétalo en "Gastos con boleta".` : ' Revisa las cifras y elige la categoría en "Gastos con boleta".')
+      + (b.observacion.replace('Leída de la imagen: revisa las cifras.', '').trim() ? ' ' + b.observacion.replace('Leída de la imagen: revisa las cifras.', '').trim() : '');
     return res;
   }
   res.mensaje = `${cl.motivo} Ya está reconocido, pero la app todavía no lo carga.`;

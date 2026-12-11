@@ -75,7 +75,8 @@ npm run robot -- aprender --memoria <memoria.json> --decision '{"tipo":"proveedo
 npm run robot -- memoria  --memoria <memoria.json>
 ```
 
-`revisar` lee todos los documentos de la carpeta, aplica la **memoria contable** (lo que ya se decidió), arma la
+`revisar` lee todos los documentos de la carpeta (RCV, cartolas, F29, F22, facturas en XML o PDF, boletas en XML,
+PDF o foto, remuneraciones y honorarios), aplica la **memoria contable** (lo que ya se decidió), arma la
 contabilidad y deja `informe.md`, `dudas.json` y `respaldo_app.json` (se abre en la app con "Abrir respaldo").
 `aprender` guarda cada respuesta: reglas por glosa o RUT, clasificaciones, cruces, categorías de proveedores y
 documentos anulados. La memoria y los documentos quedan en las carpetas que indiques; no van al repositorio.

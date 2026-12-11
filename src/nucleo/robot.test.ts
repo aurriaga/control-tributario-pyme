@@ -81,3 +81,15 @@ describe('aprender con cuentas del plan', () => {
     expect(() => aprender(m, { tipo: 'movimiento', claves: ['y'], categoria: 'Cuenta 9999: No existe' })).toThrow(/ni una cuenta del plan/);
   });
 });
+
+describe('robot con boletas', () => {
+  it('los gastos con boleta entran a la contabilidad de la corrida', async () => {
+    const { nuevaBoleta } = await import('./boletas');
+    const d = await datos();
+    const sin = revisar(d, memoriaNueva(empresa), '2026-11-22').conta.diario.filter(f => f.origen === 'Boletas').length;
+    const b = nuevaBoleta({ fecha: '2026-07-15', total: 5990, medioPago: 'Efectivo', comercio: 'FERRETERÍA FICTICIA', categoria: 'Insumos y herramientas' });
+    const con = revisar({ ...d, boletas: [b] }, memoriaNueva(empresa), '2026-11-22').conta.diario.filter(f => f.origen === 'Boletas');
+    expect(sin).toBe(0);
+    expect(con.length).toBeGreaterThan(0);
+  });
+});

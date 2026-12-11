@@ -16,6 +16,8 @@ import type { F29 } from '../src/nucleo/f29';
 import type { LibroRemuneraciones, MesHonorarios } from '../src/nucleo/remuneraciones';
 import { formatearRUT, rutValido } from '../src/nucleo/rut';
 import { controlesGenerales } from '../src/nucleo/controles';
+import { agregarBoletas, type Boleta } from '../src/nucleo/boletas';
+import { compararPPM, f22PorAnio, type F22 } from '../src/nucleo/f22';
 import { crearRespaldo } from '../src/nucleo/panel';
 import { memoriaNueva, validarMemoria, revisar, aprender, type Decision, type MemoriaContable, type Datos } from '../src/nucleo/robot';
 import { PLAN_BASE } from '../src/nucleo/contabilidad';
@@ -26,7 +28,9 @@ const cmd = args[0];
 const opt = (k: string) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : undefined; };
 const salir = (msg: string): never => { console.error(`ERROR: ${msg}`); process.exit(1); };
 const $ = (n: number) => (n < 0 ? '−$' : '$') + Math.round(Math.abs(n)).toLocaleString('de-DE');
-const EXT = new Set(['.csv', '.txt', '.xlsx', '.xls', '.pdf']);     // el .xlsm de macros no se lee
+// El .xlsm de macros no se lee. Las fotos de boletas se leen con reconocimiento de texto (Tesseract, en este equipo).
+const EXT = new Set(['.csv', '.txt', '.xlsx', '.xls', '.pdf', '.xml', '.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff']);
+const IMAGEN = new Set(['.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff']);
 
 /** Lee texto quitando el BOM que agrega PowerShell 5.1 al guardar en UTF-8. */
 const leerTexto = (ruta: string) => readFileSync(ruta, 'utf8').replace(/^\uFEFF/, '');
@@ -59,11 +63,19 @@ async function cmdRevisar() {
   }
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(join(process.cwd(), 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs')).href;
-  const servicios = { textoPDF: (b: Uint8Array) => textoDePdf(pdfjs as unknown as PdfJs, b) };
-
-  const d: Datos = { docs: [], f29s: [], movs: [], libros: [], honorarios: [] };
-  const claves = new Set<string>(), vistos = new Set<string>(), leidos: string[] = [], omitidos: string[] = [];
   const archivos = readdirSync(carpeta).filter(f => EXT.has(extname(f).toLowerCase()) && statSync(join(carpeta, f)).isFile()).sort();
+  // El OCR se carga solo si hay fotos (descarga una vez el modelo de idioma español)
+  let ocr: { recognize(img: Buffer): Promise<{ data: { text: string } }>; terminate(): Promise<unknown> } | null = null;
+  const servicios = {
+    textoPDF: (b: Uint8Array) => textoDePdf(pdfjs as unknown as PdfJs, b),
+    ...(archivos.some(f => IMAGEN.has(extname(f).toLowerCase())) ? { ocrImagen: async (b: Uint8Array) => {
+      ocr ??= await (await import('tesseract.js')).createWorker('spa');
+      return (await ocr.recognize(Buffer.from(b))).data.text;
+    } } : {}),
+  };
+
+  const d: Datos = { docs: [], f29s: [], movs: [], libros: [], honorarios: [], boletas: [], f22s: [] };
+  const claves = new Set<string>(), vistos = new Set<string>(), leidos: string[] = [], omitidos: string[] = [];
   for (const f of archivos) {
     const r = await leerArchivo(f.replace(/ \(\d+\)(?=\.\w+$)/, ''), new Uint8Array(readFileSync(join(carpeta, f))), { empresas: [mem.empresa], clavesExistentes: claves, servicios });
     if (r.estado !== 'leido') { omitidos.push(`${f}: ${r.titulo} (${r.estado === 'otra_empresa' ? 'otra empresa' : r.mensaje.slice(0, 90)})`); continue; }
@@ -73,13 +85,18 @@ async function cmdRevisar() {
     if (r.f29) d.f29s.push(r.f29);
     if (r.libro) { d.libros = d.libros.filter(l => l.periodo !== r.libro!.periodo); d.libros.push(r.libro); }
     if (r.honorarios) d.honorarios = [...d.honorarios.filter(h => !h.periodo.startsWith(r.honorarios!.anio)), ...r.honorarios.meses];
+    if (r.boletas) d.boletas = agregarBoletas(d.boletas ?? [], r.boletas).boletas;
+    if (r.f22) d.f22s = [...(d.f22s ?? []), r.f22];
   }
+  if (ocr) await (ocr as { terminate(): Promise<unknown> }).terminate();
+  const boletas: Boleta[] = d.boletas ?? [], f22s: F22[] = f22PorAnio(d.f22s ?? []);
   d.libros.sort((a, b) => a.periodo.localeCompare(b.periodo));
 
   const r = revisar(d, mem);
   const memoriaCambio = guardarMemoria(rutaMem, r.mem);
   const a = r.aplicada;
-  const controles = controlesGenerales({ empresa: mem.empresa.rut, docs: a.docs, f29s: d.f29s, movs: a.movs, libros: d.libros, honorarios: d.honorarios, utm: r.mem.utm ?? {} }, a.cfg);
+  const controles = controlesGenerales({ empresa: mem.empresa.rut, docs: a.docs, f29s: d.f29s, movs: a.movs, libros: d.libros, honorarios: d.honorarios, boletas, utm: r.mem.utm ?? {} }, a.cfg);
+  const ppm = f22s.map(f => ({ f, c: compararPPM(f, d.f29s) }));
   mkdirSync(salida, { recursive: true });
   const rutaDudas = join(salida, 'dudas.json');
   const dudasAntes = existsSync(rutaDudas) ? (JSON.parse(leerTexto(rutaDudas)) as unknown[]).length : null;
@@ -91,7 +108,7 @@ async function cmdRevisar() {
     `# Revisión contable: ${mem.empresa.razonSocial} (RUT ${mem.empresa.rut})`, '',
     `Corrida del ${new Date().toLocaleString('es-CL')}. Carpeta: ${resolve(carpeta)}.`, '',
     '## Lo que se leyó', '', `${leidos.length} archivos leídos y ${omitidos.length} omitidos.`,
-    `${d.docs.length} documentos del RCV, ${d.f29s.length} F29, ${d.movs.length} movimientos del banco, ${d.libros.length} libros de remuneraciones y ${d.honorarios.length} meses de honorarios.`, '',
+    `${d.docs.length} documentos del RCV o facturas sueltas, ${d.f29s.length} F29, ${f22s.length} F22, ${d.movs.length} movimientos del banco, ${boletas.length} gastos con boleta, ${d.libros.length} libros de remuneraciones y ${d.honorarios.length} meses de honorarios.`, '',
     ...leidos.map(x => `- ${x}`), ...(omitidos.length ? ['', 'Omitidos:', ...omitidos.map(x => `- ${x}`)] : []), '',
     '## Lo que aplicó la memoria', '',
     `- ${a.cuenta.decisiones} movimientos con decisión guardada, ${a.cuenta.conciliados} conciliados con su factura y ${a.cuenta.reglas} clasificados por regla (${r.mem.reglas.filter(x => x.activa).length} reglas activas).`,
@@ -101,6 +118,9 @@ async function cmdRevisar() {
     `- Libro Diario: ${r.conta.asientos.length.toLocaleString('de-DE')} asientos, ${r.conta.diario.length.toLocaleString('de-DE')} líneas; balance ${b.cuadra ? 'cuadra' : 'NO cuadra'}.`,
     `- ${b.resultado >= 0 ? 'Utilidad' : 'Pérdida'} del período: ${$(b.resultado)}.`,
     ...r.conta.eerr.map(l => `  - ${l.concepto}: ${$(l.monto)}`), '',
+    ...(ppm.length ? ['## PPM: F29 contra F22', '', ...ppm.map(({ f, c }) => c.linea
+      ? `- Año tributario ${f.anioTributario}: F29 de ${c.anioComercial} (${c.meses} meses) suman ${$(c.ppmF29)}; el F22 declara ${$(c.linea.valor)} (código ${c.linea.codigo}). Diferencia ${$(c.diferencia ?? 0)}: en el F22 los PPM van reajustados.`
+      : `- Año tributario ${f.anioTributario}: no se encontró la línea de PPM en el F22; los F29 de ${c.anioComercial} suman ${$(c.ppmF29)}.`), ''] : []),
     `## Controles: ${ok} de ${controles.length} en orden`, '',
     ...controles.map(c => `- **${c.estado}** ${c.nombre}: ${c.resultado}${c.accion ? ` _${c.accion}_` : ''}`), '',
     `## Dudas para preguntar: ${r.dudas.length}`, '',
@@ -109,6 +129,7 @@ async function cmdRevisar() {
   ].join('\n');
   conAnterior(join(salida, 'informe.md'), informe);
   console.log(JSON.stringify({ memoriaCambio, dudasAntes, archivosLeidos: leidos.length, omitidos: omitidos.length, documentos: d.docs.length, movimientos: d.movs.length,
+    boletas: boletas.length, f22: f22s.length,
     resultado: b.resultado, cuadra: b.cuadra, controlesOK: `${ok}/${controles.length}`, altasAceptadas: r.altasAceptadas,
     dudas: { total: r.dudas.length, movimiento: porTipo('movimiento'), cruce: porTipo('cruce'), categoria: porTipo('categoria'), documento: porTipo('documento') },
     salida: resolve(salida) }, null, 1));
@@ -117,6 +138,7 @@ async function cmdRevisar() {
 function respaldoApp(mem: MemoriaContable, docs: Documento[], d: Datos, movs: Movimiento[], cfg: ReturnType<typeof revisar>['aplicada']['cfg']) {
   const datos: Record<string, unknown> = {
     'ctp.empresa': mem.empresa, 'ctp.documentos': docs, 'ctp.f29': d.f29s as F29[], 'ctp.movimientos': movs,
+    'ctp.boletas': d.boletas ?? [], 'ctp.f22': d.f22s ?? [],
     // las reglas del robot pasan a la app: por glosa contenida o por RUT
     'ctp.reglas': mem.reglas.map(r => ({ id: r.id, patron: r.tipo === 'rut' ? String(Number(r.patron.replace(/\./g, '').split('-')[0])) : r.patron, categoria: r.categoria,
       lado: r.lado, tipo: r.tipo === 'rut' ? 'rut' : 'contiene', activa: r.activa, creada: r.fecha, texto: r.patron })),
