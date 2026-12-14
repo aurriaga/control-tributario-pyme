@@ -8,9 +8,9 @@ import type { ConfigContable } from './nucleo/contabilidad';
 import { opcionesPPM, tasa84a, textoTasa, NOMBRE_REGIMEN, type RegimenPPM } from './nucleo/ppm';
 
 const CLASE: Record<EstadoCuadratura, string> = { Cuadra: 'verde', Diferencias: 'rojo', 'Falta F29': 'ambar', 'Falta RCV': 'ambar' };
-import { claveActiva, ls } from './almacen';
+import { claveActiva, leerDato, ls } from './almacen';
 const CLAVE_TASA = (() => { try { return claveActiva('tasaPPM'); } catch { return 'ctp.tasaPPM'; } })();
-const leerLS = <T,>(k: string, d: T): T => { try { const v = ls().getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } };
+const leerLS = <T,>(k: string, d: T): T => leerDato(k, d);
 const celda = (n: number | null) => (n === null ? '—' : pesos(n));
 const numero = (s: string) => Number(s.replace(/\./g, '').replace(',', '.'));
 

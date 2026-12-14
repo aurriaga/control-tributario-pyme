@@ -21,7 +21,7 @@ import { panelMes, mesesConDatos, crearRespaldo, leerRespaldo } from './nucleo/p
 import { controlesGenerales, observacionesDocumento } from './nucleo/controles';
 import { descargarTodo } from './exportar';
 import { iniciarRecorrido } from './recorrido';
-import { ls, migrar, empresaActiva, empresas as listaEmpresas, claveDe, agregarEmpresa, activar, quitarEmpresa, datosDeEmpresa, importarRespaldo, clavesDocs, agregarLectura, pedirBorrarTodo } from './almacen';
+import { ls, migrar, empresaActiva, empresas as listaEmpresas, claveDe, agregarEmpresa, activar, quitarEmpresa, datosDeEmpresa, importarRespaldo, clavesDocs, agregarLectura, pedirBorrarTodo, leerDato, guardarDato, migrarDatos, recargar } from './almacen';
 import PorClasificar from './PorClasificar';
 import Asistente from './Asistente';
 import Noticias from './Noticias';
@@ -44,14 +44,12 @@ import { Privacidad } from './Privacidad';
 
 // Todo se guarda solo en este navegador (IndexedDB, o ls() si no hay). Nada se envía a un servidor.
 // Multiempresa: cada empresa guarda sus datos aparte ("ctp.<RUT>.documentos"); se cambia de empresa recargando la página.
-try { migrar(ls()); } catch { /* sin almacenamiento */ }
+try { migrar(ls()); migrarDatos(ls()); } catch { /* sin almacenamiento */ }
 const ACTIVA = (() => { try { return empresaActiva(ls()); } catch { return null; } })();
 const K = (dato: string) => claveDe(ACTIVA?.rut ?? '', dato);
 const CLAVE_DOCS = K('documentos'), CLAVE_F29 = K('f29'), CLAVE_MOVS = K('movimientos'), CLAVE_REGLAS = K('reglas'), CLAVE_LIBROS = K('libros'), CLAVE_HON = K('honorarios'), CLAVE_CONTA = K('contabilidad'), CLAVE_UTM = K('utm');
 const CLAVE_BOLETAS = K('boletas'), CLAVE_F22 = K('f22'), CLAVE_CONC = K('conciliacion'), CLAVE_BANDEJA = K('bandeja');
-const leerLS = <T,>(k: string, def: T): T => { try { const v = ls().getItem(k); return v ? JSON.parse(v) as T : def; } catch { return def; } };
-// Devuelve false si el navegador no pudo guardar (sin espacio o almacenamiento bloqueado): la app lo avisa.
-const guardarLS = (k: string, v: unknown) => { try { ls().setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const leerLS = <T,>(k: string, def: T): T => leerDato(k, def);
 
 const SELLO: Record<ResultadoLectura['estado'], { texto: string; clase: string }> = {
   leido: { texto: 'Cargado', clase: 'verde' },
@@ -123,12 +121,20 @@ export default function App() {
   useEffect(() => { bandejaRef.current = bandeja; }, [bandeja]);
   const movsActualesRef = useRef(movs);
   useEffect(() => { movsActualesRef.current = movs; }, [movs]);
-  useEffect(() => {
-    const ok = [guardarLS(CLAVE_DOCS, docs), guardarLS(CLAVE_F29, f29s), guardarLS(CLAVE_MOVS, movs), guardarLS(CLAVE_REGLAS, reglas), guardarLS(CLAVE_LIBROS, libros),
-      guardarLS(CLAVE_HON, honorarios), guardarLS(CLAVE_CONTA, conta), guardarLS(CLAVE_UTM, utm),
-      guardarLS(CLAVE_BOLETAS, boletas), guardarLS(CLAVE_F22, f22s), guardarLS(CLAVE_CONC, concCfg), guardarLS(CLAVE_BANDEJA, bandeja)].every(Boolean);
-    setSinGuardar(!ok);
-  }, [docs, f29s, movs, reglas, libros, honorarios, conta, utm, boletas, f22s, concCfg, bandeja]);
+  // Cada grupo de datos se guarda solo cuando cambia (antes se reescribían los 12 con cualquier cambio)
+  const guardar = (k: string, v: unknown) => { if (!guardarDato(k, v)) setSinGuardar(true); };
+  useEffect(() => guardar(CLAVE_DOCS, docs), [docs]);
+  useEffect(() => guardar(CLAVE_F29, f29s), [f29s]);
+  useEffect(() => guardar(CLAVE_MOVS, movs), [movs]);
+  useEffect(() => guardar(CLAVE_REGLAS, reglas), [reglas]);
+  useEffect(() => guardar(CLAVE_LIBROS, libros), [libros]);
+  useEffect(() => guardar(CLAVE_HON, honorarios), [honorarios]);
+  useEffect(() => guardar(CLAVE_CONTA, conta), [conta]);
+  useEffect(() => guardar(CLAVE_UTM, utm), [utm]);
+  useEffect(() => guardar(CLAVE_BOLETAS, boletas), [boletas]);
+  useEffect(() => guardar(CLAVE_F22, f22s), [f22s]);
+  useEffect(() => guardar(CLAVE_CONC, concCfg), [concCfg]);
+  useEffect(() => guardar(CLAVE_BANDEJA, bandeja), [bandeja]);
 
   // Con dos o más bancos, cada cuenta de las cartolas tiene su cuenta contable (se crea sola la primera vez)
   useEffect(() => { setConta(c => cuentasBancarias(movs, c)); }, [movs]);
@@ -204,19 +210,19 @@ export default function App() {
   }, [docs]);
 
   const nuevaEmpresa = (e: Empresa) => {
-    if (lista.some(x => x.rut === e.rut)) { activar(ls(), e.rut); location.reload(); return; }
+    if (lista.some(x => x.rut === e.rut)) { activar(ls(), e.rut); void recargar(); return; }
     try { agregarEmpresa(ls(), e); } catch { alert('El navegador no pudo guardar la empresa.'); return; }
-    location.hash = 'cargar'; location.reload();
+    void recargar('cargar');
   };
   if (!empresa || agregando) return <Bienvenida otras={lista} onGuardar={nuevaEmpresa} onCancelar={empresa ? () => setAgregando(false) : undefined} />;
 
   function cambiarA(rut: string) {
     if (rut === '__nueva') { setAgregando(true); return; }
-    activar(ls(), rut); location.reload();
+    activar(ls(), rut); void recargar();
   }
   function quitarEsta() {
     if (!confirm(`¿Quitar ${empresa!.razonSocial} de este navegador? Se borran sus documentos, banco, reglas y contabilidad guardados aquí. Si no tienes un respaldo, descárgalo antes.`)) return;
-    quitarEmpresa(ls(), empresa!.rut); location.hash = ''; location.reload();
+    quitarEmpresa(ls(), empresa!.rut); void recargar('');
   }
 
   function borrarTodoAparato() {
@@ -240,7 +246,7 @@ export default function App() {
     if (!confirm(`Abrir el respaldo de ${r.resumen}\n\n${que} ¿Continuar?`)) return;
     try { importarRespaldo(ls(), r.respaldo); }
     catch { alert('El navegador no pudo guardar el respaldo (¿sin espacio?).'); return; }
-    location.reload();
+    void recargar();
   }
 
   // Un archivo de otra empresa registrada se carga en esa empresa (sin cambiar la activa)

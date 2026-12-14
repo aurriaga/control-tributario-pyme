@@ -7,15 +7,29 @@ import type { Documento } from './nucleo/rcv';
 import type { Movimiento } from './nucleo/cartola';
 import type { F29 } from './nucleo/f29';
 import type { LibroRemuneraciones, MesHonorarios } from './nucleo/remuneraciones';
-import { crearAlmacen, backendIndexedDB } from './persistencia';
+import { crearAlmacen, backendIndexedDB, type AlmacenConEspera } from './persistencia';
 import { agregarBoletas, type Boleta } from './nucleo/boletas';
 import type { F22 } from './nucleo/f22';
 
 export type Almacen = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 // Almacén de la app: IndexedDB con copia en memoria (o localStorage si el navegador no tiene IndexedDB)
-let actual: Almacen | null = null;
-export const ls = (): Almacen => actual ?? localStorage;
+let actual: AlmacenConEspera | null = null;
+let soloLectura = false;
+const conBloqueo: Almacen = {
+  getItem: k => (actual ?? localStorage).getItem(k),
+  setItem: (k, v) => { if (!soloLectura) (actual ?? localStorage).setItem(k, v); },
+  removeItem: k => { if (!soloLectura) (actual ?? localStorage).removeItem(k); },
+};
+export const ls = (): Almacen => conBloqueo;
+/** Esta pestaña deja de guardar (otra pestaña tomó la app): así no pisa lo que hace la otra. */
+export function pasarASoloLectura() { soloLectura = true; dispatchEvent(new Event('ctp:otra-pestana')); }
+/** Espera a que el navegador termine de guardar (con un máximo de 5 segundos) y recarga la página. */
+export async function recargar(hash?: string) {
+  if (actual) await Promise.race([actual.esperar(), new Promise(ok => setTimeout(ok, 5000))]);
+  if (hash !== undefined) location.hash = hash;
+  location.reload();
+}
 export const usaIndexedDB = () => actual !== null;
 export async function iniciarAlmacen() {
   if (borradoPendiente()) await borrarTodo();
@@ -39,11 +53,15 @@ async function borrarTodo() {
     sessionStorage.clear();
   } catch { /* navegador sin almacenamiento */ }
 }
-export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'contabilidad', 'boletas', 'f22', 'conciliacion', 'bandeja'] as const;
+export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'tasaMora', 'contabilidad', 'boletas', 'f22', 'conciliacion', 'bandeja'] as const;
 const LISTA = 'ctp.empresas', ACTIVA = 'ctp.activa';
 
 export const claveDe = (rut: string, dato: string) => `ctp.${rut}.${dato}`;
 const leer = <T,>(ls: Almacen, k: string, def: T): T => { try { const v = ls.getItem(k); return v ? JSON.parse(v) as T : def; } catch { return def; } };
+/** Lee un dato guardado como JSON; si no está o no se puede leer, devuelve def. */
+export const leerDato = <T,>(k: string, def: T, al: Almacen = ls()): T => leer(al, k, def);
+/** Guarda un dato como JSON. Devuelve false si el navegador no pudo guardar (sin espacio o almacenamiento bloqueado). */
+export const guardarDato = (k: string, v: unknown, al: Almacen = ls()): boolean => { try { al.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
 export const empresas = (ls: Almacen): Empresa[] => leer<Empresa[]>(ls, LISTA, []);
 export function empresaActiva(ls: Almacen): Empresa | null {
@@ -61,6 +79,26 @@ export function migrar(ls: Almacen) {
   for (const d of DATOS) { const v = ls.getItem(`ctp.${d}`); if (v !== null) { ls.setItem(claveDe(e.rut, d), v); ls.removeItem(`ctp.${d}`); } }
   ls.setItem(LISTA, JSON.stringify([e])); ls.setItem(ACTIVA, e.rut); ls.removeItem('ctp.empresa');
   return true;
+}
+
+/** Versión del formato de los datos guardados. Cada cambio de formato sube la versión y agrega su paso en migrarDatos. */
+export const VERSION_DATOS = 2;
+const VERSION = 'ctp.version';
+/** Pone los datos guardados al día con el formato actual, paso a paso. Devuelve los pasos aplicados. */
+export function migrarDatos(ls: Almacen): number[] {
+  const desde = Number(ls.getItem(VERSION) ?? '1') || 1, hechos: number[] = [];
+  if (desde < 2) {
+    // v2: la tasa de interés por mora era una sola para todo el navegador ("ctp.tasaMora", texto) y no entraba en el
+    // respaldo; ahora es un dato de cada empresa. La tasa antigua se copia a las empresas que no tengan una propia.
+    const antigua = ls.getItem('ctp.tasaMora');
+    if (antigua !== null) {
+      for (const e of empresas(ls)) if (ls.getItem(claveDe(e.rut, 'tasaMora')) === null) ls.setItem(claveDe(e.rut, 'tasaMora'), JSON.stringify(antigua));
+      ls.removeItem('ctp.tasaMora');
+    }
+    hechos.push(2);
+  }
+  if (desde < VERSION_DATOS) ls.setItem(VERSION, String(VERSION_DATOS));
+  return hechos;
 }
 
 export function agregarEmpresa(ls: Almacen, e: Empresa) {

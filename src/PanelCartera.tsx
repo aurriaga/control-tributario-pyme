@@ -5,6 +5,7 @@ import type { Documento } from './nucleo/rcv';
 import { cartera, carteraCSV, cambiarPlazo, porContraparte, TRAMOS, PLAZO_LEY_21131, type LadoCartera, type Situacion } from './nucleo/cartera';
 import { pesos } from './formato';
 import { descargarTexto, fechaCorta, hoyISO } from './descarga';
+import { claveDe, guardarDato, leerDato } from './almacen';
 
 interface Props { docs: Documento[]; empresa: string; onDoc: (d: Documento) => void }
 const CLASE: Record<Situacion, string> = { Vencida: 'rojo', 'Por vencer': 'ambar', 'Al día': 'verde', 'Nota de crédito': 'anil' };
@@ -13,7 +14,8 @@ export default function PanelCartera({ docs, empresa, onDoc }: Props) {
   const [hoy, setHoy] = useState(hoyISO());
   const [lado, setLado] = useState<'cobrar' | 'pagar'>('cobrar');
   const [agrupar, setAgrupar] = useState(false);
-  const [tasa, setTasa] = useState(() => { try { return localStorage.getItem('ctp.tasaMora') ?? ''; } catch { return ''; } });
+  const claveTasa = claveDe(empresa, 'tasaMora');      // la tasa de mora es de cada empresa y va en el respaldo
+  const [tasa, setTasa] = useState(() => leerDato<string>(claveTasa, ''));
   const tasaAnual = Number(tasa.replace(',', '.'));
   const c = useMemo(() => cartera(docs, hoy, { empresa, tasaAnual: tasaAnual > 0 ? tasaAnual : undefined }), [docs, hoy, empresa, tasaAnual]);
   const porClave = useMemo(() => new Map(docs.map(d => [d.clave, d])), [docs]);
@@ -42,7 +44,7 @@ export default function PanelCartera({ docs, empresa, onDoc }: Props) {
         <p className="chica">El interés es el corriente para operaciones no reajustables en moneda nacional de más de 90 días, que publica la CMF.
           Escribe la tasa anual vigente y la app lo cuenta por días de atraso sobre base 360. Confianza media en este cálculo: confírmalo antes de cobrarlo.{' '}
           <label>Tasa anual (%) <input type="number" min={0} step="0.01" value={tasa} style={{ width: '5.5em' }}
-            onChange={e => { setTasa(e.target.value); try { localStorage.setItem('ctp.tasaMora', e.target.value); } catch { /* sin almacenamiento */ } }} /></label></p>
+            onChange={e => { setTasa(e.target.value); guardarDato(claveTasa, e.target.value); }} /></label></p>
       </div>}
       <p className="sug-botones"><button className={`enlace ${!agrupar ? 'activo' : ''}`} onClick={() => setAgrupar(false)}>Factura por factura</button>
         <button className={`enlace ${agrupar ? 'activo' : ''}`} onClick={() => setAgrupar(true)}>Por {lado === 'cobrar' ? 'cliente' : 'proveedor'}</button></p>
