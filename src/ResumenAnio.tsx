@@ -10,6 +10,8 @@ import { periodoLegible } from './nucleo/lector';
 import { pesos } from './formato';
 import { contabilidad, type ConfigContable, type Control } from './nucleo/contabilidad';
 import Cascada from './Cascada';
+import { hoyISO } from './descarga';
+import { anioObservado, fechaEnPalabras, ultimaFecha } from './nucleo/observado';
 
 const MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const millones = (n: number) => (n < 0 ? '−' : '') + '$' + (Math.abs(n) / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' M';
@@ -51,9 +53,16 @@ export default function ResumenAnio({ docs, f29s, movs, libros, honorarios, empr
     ...r.alertas,
   ], [r, rf, banco, personal, conta, revisar]);
   const tope = Math.max(1, ...r.meses.map(m => Math.max(m.ventas, m.compras)));
+  const hoy = hoyISO();
+  const obs = anioObservado(anio, hoy);
+  const ultimo = useMemo(() => ultimaFecha([...docs.map(d => d.fechaEmision), ...movs.map(m => m.fecha), ...(boletas ?? []).map(b => b.fecha)]
+    .filter(f => f && f >= obs.desde && f <= obs.hasta), hoy), [docs, movs, boletas, obs.desde, obs.hasta, hoy]);
+  const lineaObservado = `Período observado: ${obs.texto}.${ultimo ? ` Último dato cargado del año: ${fechaEnPalabras(ultimo)}.` : ''}`;
 
   function descargarExcel() {
     const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet([['Empresa', empresa.razonSocial], ['RUT', empresa.rut], ['Período observado', obs.texto],
+      ['Desde', obs.desde], ['Hasta', obs.hasta], ['Último dato cargado', ultimo ?? 'sin datos'], ['Emitido el', hoy]]), 'Período');
     const filas = [['Mes', 'Ventas netas', 'Compras netas', 'Diferencia', 'IVA débito', 'IVA crédito', 'Documentos de venta', 'Documentos de compra'],
       ...r.meses.map((m, i) => [`${MES[i]} ${anio}`, m.ventas, m.compras, m.ventas - m.compras, m.ivaDebito, m.ivaCredito, m.docsVenta, m.docsCompra]),
       ['Total', r.ventas, r.compras, r.margen, r.ivaDebito, r.ivaCredito, '', '']];
@@ -71,6 +80,7 @@ export default function ResumenAnio({ docs, f29s, movs, libros, honorarios, empr
           <div>
             <p className="resumen-empresa">{empresa.razonSocial}, RUT {empresa.rut}</p>
             <h2 id="titulo-resumen">Cómo va {anio}</h2>
+            <p className="observado">{lineaObservado}</p>
           </div>
           <div className="resumen-acciones no-imprimir">
             {anios.length > 1 && <select value={anio} onChange={e => setAnio(Number(e.target.value))} aria-label="Año">{anios.map(a => <option key={a}>{a}</option>)}</select>}

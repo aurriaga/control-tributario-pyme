@@ -8,6 +8,7 @@ import type { Boleta } from './boletas';
 import { cartera } from './cartera';
 import { conciliar, partidasLibro, type PartidaManual } from './conciliacion';
 import { periodoDe } from './resumen';
+import { ultimaFecha as ultimaFechaCargada } from './observado';
 
 export const ANOTADO = 'Anotado a mano';
 export const esAnotado = (m: Movimiento) => m.archivo === ANOTADO;
@@ -47,6 +48,7 @@ export interface EstadoDia {
   iva: { mes: string; debito: number; credito: number; neto: number };      // neto > 0: IVA a pagar
   boletasSinCategoria: number;
   bandeja: number;
+  ultimoDato: string | null;                                 // fecha más reciente entre documentos, banco y boletas (hasta hoy)
 }
 
 export function estadoDia(e: { empresa: string; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; boletas: Boleta[]; manuales?: PartidaManual[]; bandeja?: number; tolerancia?: number }, hoy: string): EstadoDia {
@@ -86,6 +88,7 @@ export function estadoDia(e: { empresa: string; docs: Documento[]; f29s: F29[]; 
     iva: { mes, debito, credito, neto: debito - credito },
     boletasSinCategoria: e.boletas.filter(b => b.estado === 'VIGENTE' && (!b.categoria || b.categoria === 'Por revisar')).length,
     bandeja: e.bandeja ?? 0,
+    ultimoDato: ultimaFechaCargada([...e.docs.filter(d => d.empresa === e.empresa).map(d => d.fechaEmision), ...e.movs.map(m => m.fecha), ...e.boletas.map(b => b.fecha)], hoy),
   };
 }
 

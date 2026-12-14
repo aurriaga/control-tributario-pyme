@@ -4,6 +4,8 @@ import type { EstadoDia } from './nucleo/estadoDia';
 import type { Vista } from './App';
 import { pesos } from './formato';
 import { fechaCorta } from './descarga';
+import { sumarDias } from './nucleo/estadoDia';
+import { fechaEnPalabras, rangoEnPalabras } from './nucleo/observado';
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -17,6 +19,10 @@ export default function PanelEstadoDia({ e, onIr }: { e: EstadoDia; onIr: (v: Vi
   return (
     <section className="estado-dia" aria-labelledby="estado-titulo">
       <h2 id="estado-titulo">Así está la empresa hoy, {fechaLarga(e.hoy)}</h2>
+      <p className="observado">
+        <b>Período observado:</b> IVA y documentos {rangoEnPalabras(`${e.iva.mes}-01`, e.hoy)}; banco {rangoEnPalabras(sumarDias(e.hoy, -6), e.hoy)}.
+        {e.ultimoDato ? ` Último dato cargado: ${fechaEnPalabras(e.ultimoDato)}.` : ' Todavía no hay datos con fecha.'}
+      </p>
       <div className="estado-cuadros">
         <button onClick={() => onIr('banco')}>
           <span>Saldo en el banco</span>

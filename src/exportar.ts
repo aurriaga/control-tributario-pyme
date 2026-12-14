@@ -7,6 +7,8 @@ import type { LibroRemuneraciones, MesHonorarios } from './nucleo/remuneraciones
 import { contabilidad, categoriaDe, type ConfigContable, type Control } from './nucleo/contabilidad';
 import { observacionesDocumento } from './nucleo/controles';
 import type { Boleta } from './nucleo/boletas';
+import { hoyISO } from './descarga';
+import { rangoEnPalabras } from './nucleo/observado';
 
 export interface Todo { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; controles: Control[]; boletas?: Boleta[] }
 
@@ -15,6 +17,13 @@ export function descargarTodo(t: Todo) {
   const hoja = (nombre: string, filas: unknown[][]) => XLSX.utils.book_append_sheet(libro, XLSX.utils.aoa_to_sheet(filas), nombre);
   const docs = (l: 'VENTA' | 'COMPRA') => t.docs.filter(d => d.libro === l).map(d => [d.periodoRCV, d.tipoDoc, d.folio, d.fechaEmision, d.rutContraparte, d.razonSocial,
     d.exento, d.neto, d.iva, d.total, d.estado, d.fechaPago ?? '', ...(l === 'COMPRA' ? [categoriaDe(d, t.cfg.provCategoria)] : []), observacionesDocumento(d).join(' ') || 'OK', d.observacion]);
+  // Portada: qué fechas cubre el archivo, para que quien lo abra sepa qué está mirando
+  const hoy = hoyISO();
+  const fechas = [...t.docs.map(d => d.fechaEmision), ...t.movs.map(m => m.fecha), ...(t.boletas ?? []).map(b => b.fecha)]
+    .filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f ?? '') && f <= hoy).sort();
+  hoja('Período', [['Empresa', t.empresa.razonSocial], ['RUT', t.empresa.rut],
+    ['Período observado', fechas.length ? `${rangoEnPalabras(fechas[0], fechas[fechas.length - 1])} (todo lo cargado)` : 'sin datos con fecha'],
+    ['Desde', fechas[0] ?? ''], ['Hasta', fechas[fechas.length - 1] ?? ''], ['Emitido el', hoy]]);
   const cab = ['Período RCV', 'Tipo', 'Folio', 'Emisión', 'RUT', 'Razón social', 'Exento', 'Neto', 'IVA', 'Total', 'Estado', 'Fecha pago'];
   hoja('Controles', [['Control', 'Estado', 'Resultado', 'Qué hacer'], ...t.controles.map(c => [c.nombre, c.estado, c.resultado, c.accion])]);
   hoja('Ventas', [[...cab, 'Control', 'Observación'], ...docs('VENTA')]);

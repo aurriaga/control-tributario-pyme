@@ -3,6 +3,8 @@ import { esComisionLF, type Documento, type OpcionesIVA } from './nucleo/rcv';
 import { cuadratura, borradorF29, mesVecino, UTM_SII, type F29, type EstadoCuadratura } from './nucleo/f29';
 import { periodoLegible } from './nucleo/lector';
 import { pesos } from './formato';
+import { hoyISO } from './descarga';
+import { mesObservado } from './nucleo/observado';
 import type { LibroRemuneraciones, MesHonorarios } from './nucleo/remuneraciones';
 import type { ConfigContable } from './nucleo/contabilidad';
 import { opcionesPPM, tasa84a, textoTasa, NOMBRE_REGIMEN, type RegimenPPM } from './nucleo/ppm';
@@ -72,6 +74,7 @@ export default function PanelIVA({ docs, f29s, libros, honorarios, utmUsuario, o
             <label>Mes <select value={per} onChange={e => setPeriodo(e.target.value)}>{periodos.map(p => <option key={p} value={p}>{periodoLegible(p)}</option>)}</select></label>
             <span className="vence">Vence el {b.vence}</span>
           </div>
+          <p className="observado"><b>Período observado:</b> {mesObservado(per, hoyISO()).texto}.</p>
           <div className="desliza"><table>
             <thead><tr><th>Código</th><th>Concepto</th><th className="n">Borrador</th><th className="n">Declarado</th><th className="n">Diferencia</th></tr></thead>
             <tbody>{b.lineas.map(l => (

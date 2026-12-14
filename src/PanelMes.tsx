@@ -3,6 +3,8 @@ import type { Control } from './nucleo/contabilidad';
 import type { PanelMes as Datos } from './nucleo/panel';
 import { periodoLegible } from './nucleo/lector';
 import { pesos } from './formato';
+import { hoyISO } from './descarga';
+import { mesObservado } from './nucleo/observado';
 
 const CHIP = { OK: 'verde', Revisar: 'rojo', Pendiente: 'ambar' } as const;
 const fecha = (iso: string) => `${iso.slice(8, 10)}-${iso.slice(5, 7)}-${iso.slice(0, 4)}`;
@@ -25,6 +27,7 @@ export default function PanelMes({ meses, sugerido, calcular, controles, onDesca
         <select value={periodo} onChange={e => setElegido(e.target.value)} aria-label="Mes del panel">{meses.map(m => <option key={m} value={m}>{periodoLegible(m)}</option>)}</select>
         <button className="boton secundario" onClick={onDescargar}>Descargar todo en Excel</button>
       </div>
+      <p className="observado"><b>Período observado:</b> {mesObservado(periodo, hoyISO()).texto}.</p>
 
       <div className="avance" aria-label={`${listos} de ${p.pendientes.length} documentos del mes cargados`}>
         {p.pendientes.map(x => <span key={x.que} className={x.hecho ? 'hecho' : ''} title={x.detalle}>{x.que}</span>)}
