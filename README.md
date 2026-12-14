@@ -47,6 +47,10 @@ ofrece cargarlo en esa. Los datos se guardan en IndexedDB del navegador (alcanza
   folio o monto, y entiende frases como "pagos sobre 500 lucas este mes", "¿qué vence esta semana?" o "movimientos sin
   clasificar" (contraparte, período, rango de monto y estado). Responde con el total y el detalle, y lleva a la sección
   donde se corrige. Todo se busca en el navegador; nada sale del aparato.
+- **Seguridad y privacidad**: el código del lector de fotos se sirve desde el propio sitio, la página trae una política de
+  seguridad del contenido (solo corre código del sitio), la clave del modo IA queda solo en memoria salvo que se marque
+  "Recordar", hay un botón para borrar todo lo de este aparato y un aviso de **Privacidad y términos de uso** (Ley 19.628
+  y Ley 21.719).
 - **Noticias del SII**: circulares y resoluciones de sii.cl (se leen cada semana), con un resumen de Riffo Junior hecho
   con el texto oficial de cada una y el enlace al documento.
 - **Preguntas tributarias con cálculo** en Riffo Junior: Primera Categoría por régimen y año (con la tasa y su fuente),
