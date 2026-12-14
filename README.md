@@ -51,6 +51,10 @@ ofrece cargarlo en esa. Los datos se guardan en IndexedDB del navegador (alcanza
   seguridad del contenido (solo corre código del sitio), la clave del modo IA queda solo en memoria salvo que se marque
   "Recordar", hay un botón para borrar todo lo de este aparato y un aviso de **Privacidad y términos de uso** (Ley 19.628
   y Ley 21.719).
+- **Factura a mano ordenada**: el formulario va en cuatro grupos (Documento, Proveedor o cliente, Montos y Pago), con el
+  nombre de cada campo arriba y el total a la vista.
+- **Boletas con categoría sugerida**: al subir la foto de una boleta, Riffo Junior propone la categoría de gasto y dice por
+  qué; las seguras se confirman de una vez y las dudosas quedan para revisar. Nada entra a los libros sin confirmar.
 - **Datos que no chocan**: solo una pestaña edita a la vez (las demás muestran un aviso), la app espera a terminar de
   guardar antes de recargar, cada grupo de datos se guarda solo cuando cambia y la tasa de mora queda por empresa y entra
   al respaldo. Los datos llevan número de versión y se ponen al día solos al abrir la app.
