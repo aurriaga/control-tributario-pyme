@@ -528,3 +528,9 @@ tr.apagada td { opacity: .5; }
 @media (max-width: 720px) { .form-factura { grid-template-columns: 1fr; } }
 @media (max-width: 380px) { .ff-campos { grid-template-columns: 1fr; } }
 @media (prefers-color-scheme: dark) { .ff-segmento button.activo { color: #062b27; } }
+
+/* Sugerencia de categoría de Riffo Junior en "Revisar lo subido" */
+.revisar-botones { display: flex; gap: 10px; flex-wrap: wrap; }
+.riffo-sugiere { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--anil-suave); font-size: 15px; }
+.riffo-sugiere.media { background: transparent; box-shadow: inset 0 0 0 2px var(--linea); }
+.riffo-sugiere b { color: var(--anil); }

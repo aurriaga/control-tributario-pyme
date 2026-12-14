@@ -38,6 +38,7 @@ import FormFactura from './FormFactura';
 import RevisarSubido from './RevisarSubido';
 import PanelEstadoDia from './PanelEstadoDia';
 import { aBandeja, tituloItem, type ItemBandeja } from './nucleo/bandeja';
+import { sugerirBandeja } from './nucleo/sugerirBoleta';
 import { estadoDia, reemplazarAnotados } from './nucleo/estadoDia';
 import { hoyISO } from './descarga';
 import { Privacidad } from './Privacidad';
@@ -157,8 +158,10 @@ export default function App() {
       // Las facturas y boletas sueltas (foto, PDF o XML) esperan en "Revisar lo subido"; el RCV y lo demás entra directo
       const suelto = r.estado === 'leido' && (r.clasificacion.tipo === 'FACTURA' || r.clasificacion.tipo === 'BOLETA');
       if (suelto) {
-        const items = aBandeja({ archivo: r.archivo, boletas: r.boletas, documentos: r.documentos },
-          { claves: clavesRef.current, boletas: new Set(boletasRef.current.map(b => b.id)), bandeja: bandejaRef.current }, hoyISO());
+        // Riffo Junior propone la categoría de cada boleta según lo que ya clasificaste (en los libros o en la bandeja)
+        const items = sugerirBandeja(aBandeja({ archivo: r.archivo, boletas: r.boletas, documentos: r.documentos },
+          { claves: clavesRef.current, boletas: new Set(boletasRef.current.map(b => b.id)), bandeja: bandejaRef.current }, hoyISO()),
+          [...boletasRef.current, ...bandejaRef.current.flatMap(x => (x.boleta && !x.sugerida ? [x.boleta] : []))]);
         if (items.length) {
           bandejaRef.current = [...bandejaRef.current, ...items]; setBandeja(bandejaRef.current);
           const total = items.reduce((s, x) => s + (x.boleta?.total ?? x.doc?.total ?? 0), 0);

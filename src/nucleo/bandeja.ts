@@ -13,6 +13,7 @@ export interface ItemBandeja {
   boleta?: Boleta;
   doc?: Documento;
   repetido: boolean;        // ya estaba en los libros (o en la bandeja) al subirlo
+  sugerida?: { categoria: string; motivo: string; fuerza: 'alta' | 'media' };   // categoría que propuso Riffo Junior
 }
 
 const NOMBRE: Record<number, string> = { 33: 'Factura', 34: 'Factura exenta', 46: 'Factura de compra', 56: 'Nota de débito', 61: 'Nota de crédito' };
@@ -55,7 +56,8 @@ export function editarBoleta(x: ItemBandeja, cambios: Partial<Pick<Boleta, 'fech
   const b = { ...x.boleta, ...cambios };
   if (cambios.total !== undefined) b.total = Math.max(0, Math.round(cambios.total));
   b.id = idBoleta(b);
-  return { ...x, boleta: b };
+  const sugerida = cambios.categoria !== undefined && cambios.categoria !== x.sugerida?.categoria ? undefined : x.sugerida;
+  return { ...x, boleta: b, sugerida };
 }
 
 /** Cambia el plazo de pago de una factura en la bandeja. */
