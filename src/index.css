@@ -505,3 +505,26 @@ tr.apagada td { opacity: .5; }
 /* Aviso de otra pestaña abierta */
 .otra-pestana { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(20, 33, 61, .45); }
 .otra-pestana .tarjeta { max-width: 460px; background: var(--hoja); }
+
+/* Factura a mano: cuatro grupos con título; dos columnas en computador, una en celular. */
+.form-factura { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.ff-grupo { margin: 0; padding: 12px 16px 16px; border: 2px solid var(--linea); border-radius: 16px; background: var(--hoja); min-width: 0; }
+.ff-grupo legend { padding: 0 6px; font: 800 14px var(--titulo); color: var(--anil); text-transform: uppercase; letter-spacing: .04em; }
+.ff-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.ff-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ff-campo.ancho { grid-column: 1 / -1; }
+.ff-campo > span { font-size: 14px; font-weight: 700; color: var(--tenue); }
+.ff-campo input, .ff-campo select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 2px solid var(--linea); background: var(--papel); }
+.ff-campo input:focus, .ff-campo select:focus { border-color: var(--anil); outline: none; }
+.ff-campo small { font-size: 12px; color: var(--tenue); }
+.ff-dato { padding: 9px 0; font-weight: 700; }
+.ff-segmento { display: inline-flex; border: 2px solid var(--linea); border-radius: 999px; padding: 3px; background: var(--papel); width: fit-content; }
+.ff-segmento button { border: 0; background: transparent; padding: 7px 22px; border-radius: 999px; font-weight: 700; cursor: pointer; color: var(--tenue); }
+.ff-segmento button.activo { background: var(--anil); color: #fff; }
+.ff-pie { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 16px; background: var(--anil-suave); }
+.ff-total { margin: 0; color: var(--tenue); font-weight: 700; }
+.ff-total strong { color: var(--grafito); font-size: 20px; margin-left: 8px; }
+@media (max-width: 720px) { .form-factura { grid-template-columns: 1fr; } }
+@media (max-width: 380px) { .ff-campos { grid-template-columns: 1fr; } }
+@media (prefers-color-scheme: dark) { .ff-segmento button.activo { color: #062b27; } }
