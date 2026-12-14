@@ -1,6 +1,7 @@
 // Asistente de la app: responde "¿cómo hago…?" con la ayuda propia de la app, revisa la empresa (controles e integridad
 // de los datos) y propone arreglos seguros. Todo ocurre en el navegador: no usa servicios externos ni envía datos.
 import type { Boleta } from './boletas';
+import type { ItemBandeja } from './bandeja';
 import type { Documento, Empresa } from './rcv';
 import type { Movimiento } from './cartola';
 import type { F29 } from './f29';
@@ -14,7 +15,7 @@ import { jerga, pideDefinicion, esTerminoSuelto } from './vocabulario';
 import { pideBusqueda, type Doc } from './buscador';
 import { pideDatos } from './consultas';
 
-export type Vista = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'noticias';
+export type Vista = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'cartera' | 'gastos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'noticias';
 export type Accion =
   | { tipo: 'ir'; etiqueta: string; vista: Vista; pestana?: string }
   | { tipo: 'arreglar'; etiqueta: string; arreglo: Arreglo; explica: string }
@@ -76,7 +77,7 @@ export function buscarAyuda(pregunta: string): Respuesta | null {
 }
 
 // ------------------------------------------------------------------ revisión de la empresa
-export interface Datos { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; reglas: Regla[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; boletas?: Boleta[] }
+export interface Datos { empresa: Empresa; docs: Documento[]; f29s: F29[]; movs: Movimiento[]; reglas: Regla[]; libros: LibroRemuneraciones[]; honorarios: MesHonorarios[]; cfg: ConfigContable; boletas?: Boleta[]; bandeja?: ItemBandeja[] }
 export type Arreglo = 'duplicados-docs' | 'duplicados-movs' | 'cruces-rotos' | 'reglas-huerfanas' | 'pagos-sin-fecha' | 'libros-repetidos' | 'apertura-banco';
 export interface Hallazgo { nivel: 'error' | 'aviso' | 'ok'; titulo: string; detalle: string; acciones: Accion[] }
 
@@ -137,7 +138,7 @@ export function aplicarArreglo(a: Arreglo, d: Datos): Partial<Pick<Datos, 'docs'
 
 // ------------------------------------------------------------------ conversación
 export const SALUDO: Respuesta = {
-  texto: 'Hola, soy Riffo Junior, tu asistente contable. Te explico cómo hacer las cosas en la app, te digo qué falta este mes, reviso tu empresa, te ayudo a armar asientos, calculo impuestos (Primera Categoría, crédito para los dueños, IVA, PPM, retención de honorarios) y te resumo las noticias del SII. Uso la normativa que la app actualiza desde sii.cl y te digo de dónde sale cada tasa. Tus datos no salen del navegador.',
+  texto: 'Hola, soy Riffo Junior, tu asistente contable. Te explico cómo hacer las cosas en la app, te digo qué falta este mes, busco en tus facturas, boletas y banco (por nombre, RUT, folio o monto), reviso tu empresa, te ayudo a armar asientos, calculo impuestos (Primera Categoría, crédito para los dueños, IVA, PPM, retención de honorarios) y te resumo las noticias del SII. Uso la normativa que la app actualiza desde sii.cl y te digo de dónde sale cada tasa. Tus datos no salen del navegador.',
   acciones: [],
 };
 
@@ -184,6 +185,6 @@ export function respuestaNormativa(hoy = new Date(), pregunta = ''): Respuesta {
 }
 
 export const NO_ENTENDI: Respuesta = {
-  texto: 'No encontré respuesta para eso. Puedes preguntarme qué es un término ("¿qué es el crédito fiscal?", "¿cuándo vence la 29?", "¿qué DJ me tocan?"), pedirme un cálculo ("sácale el IVA a 119 lucas", "PPM de 10 palos al 1%"), cómo hacer algo en la app ("cartola", "regla", "anular", "respaldo"), que revise tu empresa, o contarme una operación con su monto para armar el asiento.',
+  texto: 'No encontré respuesta para eso. Puedes preguntarme qué es un término ("¿qué es el crédito fiscal?", "¿cuándo vence la 29?", "¿qué DJ me tocan?"), pedirme un cálculo ("sácale el IVA a 119 lucas", "PPM de 10 palos al 1%"), cómo hacer algo en la app ("cartola", "regla", "anular", "respaldo"), buscar en tus datos ("busca Los Aromos", "pagos sobre 500 lucas este mes", "¿qué vence esta semana?"), que revise tu empresa, o contarme una operación con su monto para armar el asiento.',
   acciones: [{ tipo: 'recorrido', etiqueta: 'Ver el recorrido de la app' }],
 };

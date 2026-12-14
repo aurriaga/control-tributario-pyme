@@ -9,6 +9,8 @@ import { responderDatos } from './nucleo/consultas';
 import { f29PorPeriodo } from './nucleo/f29';
 import { responderGlosario } from './nucleo/vocabulario';
 import { buscar } from './nucleo/buscador';
+import { buscarEnDatos } from './nucleo/busquedaDatos';
+import { hoyISO } from './descarga';
 import { temasAyuda } from './nucleo/asistente';
 import { claveIA, guardarClaveIA, preguntarIA } from './ia';
 import { resumenNoticias } from './nucleo/noticias';
@@ -21,7 +23,7 @@ interface Props {
   onIr: (v: Vista, pestana?: string) => void; onArreglar: (cambios: ReturnType<typeof aplicarArreglo>) => void; onRecorrido: () => void;
   onAgregarAsiento: (lineas: LineaManual[]) => void;
 }
-const CHIPS = ['Revisa mi empresa', '¿Qué falta este mes?', 'Noticias del SII', '¿Qué cambia la reforma para las 14 A?', '¿Qué DJ me tocan?', 'Si tengo 30.000.000 de renta, ¿cuánto pago de primera categoría siendo 14 D N°3?', 'Asiento: depreciación de un vehículo de 12.000.000'];
+const CHIPS = ['Revisa mi empresa', '¿Qué falta este mes?', '¿Qué vence esta semana?', 'Pagos sobre 500 lucas este mes', 'Movimientos sin clasificar', 'Noticias del SII', '¿Qué cambia la reforma para las 14 A?', '¿Qué DJ me tocan?', 'Si tengo 30.000.000 de renta, ¿cuánto pago de primera categoría siendo 14 D N°3?', 'Asiento: depreciación de un vehículo de 12.000.000'];
 const CHIP_NIVEL = { error: 'rojo', aviso: 'ambar', ok: 'verde' } as const;
 /** Las fuentes oficiales (sii.cl, tgr.cl) se pueden abrir con un clic. */
 const conEnlaces = (s: string) => s.split(/(https:\/\/[^\s)]+)/).map((p, i) => (i % 2 ? <a key={i} href={p} target="_blank" rel="noreferrer">{corto(p.replace(/^https:\/\/(www\.)?/, ''))}</a> : p));
@@ -83,7 +85,12 @@ export default function Asistente({ datos, controles, mes, porClasificar, onIr, 
     const i = intencion(p);
     let r: Mensaje;
     let autoIA = false;
-    if (i === 'charla') r = /gracias/i.test(p) ? { de: 'app', texto: 'De nada. Si necesitas algo más, pregúntame: puedo revisar tu empresa, decirte qué falta del mes o contarte cuánto vendiste, pagaste o debes.' } : { de: 'app', ...SALUDO };
+    // Búsqueda en los datos de la empresa ("busca Los Aromos", "pagos sobre 500 lucas este mes", "¿qué vence esta semana?")
+    const enDatos = ['datos', 'ayuda', 'falta', 'revisar', 'glosario', 'asiento'].includes(i)
+      ? buscarEnDatos(p, { empresa: datos.empresa, docs: datos.docs, movs: datos.movs, f29s: datos.f29s, boletas: datos.boletas, bandeja: datos.bandeja, provCategoria: datos.cfg.provCategoria }, hoyISO(), { soloFuerte: i === 'asiento' })
+      : null;
+    if (enDatos) r = { de: 'app', ...enDatos };
+    else if (i === 'charla') r = /gracias/i.test(p) ? { de: 'app', texto: 'De nada. Si necesitas algo más, pregúntame: puedo revisar tu empresa, decirte qué falta del mes o contarte cuánto vendiste, pagaste o debes.' } : { de: 'app', ...SALUDO };
     else if (i === 'datos') r = { de: 'app', ...(responderDatos(p, datos) ?? buscarAyuda(p) ?? responderGlosario(p) ?? NO_ENTENDI) };
     else if (i === 'tributaria') r = { de: 'app', ...(responderTributaria(p, new Date(), contextoEmpresa()) ?? responderGlosario(p) ?? NO_ENTENDI) };
     else if (i === 'glosario') r = { de: 'app', ...(responderGlosario(p) ?? buscarAyuda(p) ?? NO_ENTENDI) };
@@ -164,7 +171,7 @@ export default function Asistente({ datos, controles, mes, porClasificar, onIr, 
         </div>
         <div className="asis-chips">{CHIPS.map(c => <button key={c} className="enlace" onClick={() => preguntar(c)}>{c}</button>)}</div>
         <form className="asis-escribir" onSubmit={e => { e.preventDefault(); preguntar(texto); }}>
-          <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Escribe tu pregunta…" aria-label="Pregunta para el asistente" autoFocus />
+          <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="Pregunta o busca un nombre, RUT, folio o monto…" aria-label="Pregunta para el asistente" autoFocus />
           <button className="boton" disabled={!texto.trim() || pensando}>Enviar</button>
         </form>
       </section>)}

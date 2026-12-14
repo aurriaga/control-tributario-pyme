@@ -419,7 +419,7 @@ export default function App() {
         {vista === 'noticias' && <Noticias />}
       </main>
 
-      <Asistente datos={{ empresa, docs, f29s, movs, reglas, libros, honorarios, cfg: conta, boletas }} controles={controles} porClasificar={pendientes?.total ?? 0}
+      <Asistente datos={{ empresa, docs, f29s, movs, reglas, libros, honorarios, cfg: conta, boletas, bandeja }} controles={controles} porClasificar={pendientes?.total ?? 0}
         mes={meses.length ? calcularMes(meses.find(m => docs.some(d => d.estado !== 'ANULADA' && periodoDe(d) === m)) ?? meses[0]) : null}
         onIr={(v, pestana) => { ir(v); if (pestana) setTimeout(() => dispatchEvent(new CustomEvent('ctp:pestana', { detail: pestana })), 120); }}
         onArreglar={c => { if (c.docs) setDocs(c.docs); if (c.movs) setMovs(c.movs); if (c.libros) setLibros(c.libros); if (c.cfg) setConta(c.cfg); }}
