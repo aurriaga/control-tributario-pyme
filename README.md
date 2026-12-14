@@ -43,6 +43,10 @@ ofrece cargarlo en esa. Los datos se guardan en IndexedDB del navegador (alcanza
   como asiento manual con tu confirmación; dice qué cambió en la **normativa**; responde "¿cómo hago…?" con la ayuda de la app, dice qué falta en el mes y
   revisa la empresa (17 controles e integridad de los datos: repetidos, cruces rotos, reglas borradas, pagos sin respaldo,
   apertura faltante); lo que se puede corregir solo tiene un botón y pide confirmación. No usa servicios externos.
+- **Buscador de Riffo Junior**: busca en tus facturas, boletas, movimientos del banco, F29 y lo subido por nombre, RUT,
+  folio o monto, y entiende frases como "pagos sobre 500 lucas este mes", "¿qué vence esta semana?" o "movimientos sin
+  clasificar" (contraparte, período, rango de monto y estado). Responde con el total y el detalle, y lleva a la sección
+  donde se corrige. Todo se busca en el navegador; nada sale del aparato.
 - **Noticias del SII**: circulares y resoluciones de sii.cl (se leen cada semana), con un resumen de Riffo Junior hecho
   con el texto oficial de cada una y el enlace al documento.
 - **Preguntas tributarias con cálculo** en Riffo Junior: Primera Categoría por régimen y año (con la tasa y su fuente),
