@@ -1,6 +1,7 @@
 // Servicios del navegador para el lector: PDF con pdf.js y reconocimiento de texto (OCR) con Tesseract.
-// Se cargan solo cuando se necesitan, para que la app abra rápido. El OCR descarga una vez el modelo de idioma
-// español; los archivos del usuario no salen del navegador.
+// Se cargan solo cuando se necesitan, para que la app abra rápido. El código del OCR se sirve desde el propio sitio
+// (public/ocr, ver scripts/copiar-ocr.mjs); solo el modelo de idioma español se descarga una vez desde jsDelivr, y es un
+// archivo de datos, no código. Los archivos del usuario no salen del navegador.
 import type { Servicios } from './nucleo/extraer';
 import { textoDePdf, type PdfJs } from './nucleo/pdfTexto';
 
@@ -13,7 +14,8 @@ async function pdfjs() {
 
 let trabajadorOCR: Promise<{ recognize(img: Blob | HTMLCanvasElement): Promise<{ data: { text: string } }> }> | null = null;
 function ocr() {
-  trabajadorOCR ??= import('tesseract.js').then(t => t.createWorker('spa'));
+  const propio = (ruta: string) => new URL(ruta, document.baseURI).href;
+  trabajadorOCR ??= import('tesseract.js').then(t => t.createWorker('spa', 1, { workerPath: propio('ocr/worker.min.js'), corePath: propio('ocr/'), workerBlobURL: false }));
   return trabajadorOCR;
 }
 

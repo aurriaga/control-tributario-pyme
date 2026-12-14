@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { noticias, resumenNoticias } from './nucleo/noticias';
+import { enlaceSII } from './nucleo/seguridad';
 
 const fecha = (iso: string) => iso.split('-').reverse().join('-');
 
@@ -21,7 +22,7 @@ export default function Noticias() {
           <li key={x.enlace}>
             <div className="sug-mov"><span className={`chip ${x.tipo === 'Circular' ? 'anil' : 'verde'}`}>{x.tipo}</span><b>N° {x.numero}</b><span className="vacio">{fecha(x.fecha)}</span>{x.rutina && <span className="vacio">· rutina</span>}</div>
             <p>{x.materia}</p>
-            <p className="vacio">{x.fuente} · <a href={x.enlace} target="_blank" rel="noopener noreferrer">Ver el documento en sii.cl</a></p>
+            <p className="vacio">{x.fuente}{enlaceSII(x.enlace) && <> · <a href={x.enlace} target="_blank" rel="noopener noreferrer">Ver el documento en sii.cl</a></>}</p>
           </li>))}</ul>
       </>}
     </section>

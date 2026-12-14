@@ -18,8 +18,26 @@ let actual: Almacen | null = null;
 export const ls = (): Almacen => actual ?? localStorage;
 export const usaIndexedDB = () => actual !== null;
 export async function iniciarAlmacen() {
+  if (borradoPendiente()) await borrarTodo();
   try { actual = await crearAlmacen(await backendIndexedDB(), localStorage, () => dispatchEvent(new Event('ctp:sin-guardar'))); }
   catch { actual = null; }
+}
+
+// "Borrar todo de este aparato": se marca y se recarga la página; al abrir, antes de leer nada, se borra la base del
+// navegador y las claves de la app. Así no queda ninguna escritura pendiente que vuelva a crear los datos.
+const MARCA_BORRAR = 'ctp-borrar-todo';
+const borradoPendiente = () => { try { return localStorage.getItem(MARCA_BORRAR) === '1'; } catch { return false; } };
+export function pedirBorrarTodo() { localStorage.setItem(MARCA_BORRAR, '1'); location.reload(); }
+/** Claves del navegador que son de la app (datos de empresas, clave de IA, preferencias). */
+export const esClaveApp = (k: string) => k.startsWith('ctp.') || k.startsWith('ctp-') || k.startsWith('riffo-');
+async function borrarTodo() {
+  await new Promise<void>(ok => { try { const r = indexedDB.deleteDatabase('control-tributario'); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch { ok(); } });
+  try {
+    const claves: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && esClaveApp(k)) claves.push(k); }
+    claves.forEach(k => localStorage.removeItem(k));
+    sessionStorage.clear();
+  } catch { /* navegador sin almacenamiento */ }
 }
 export const DATOS = ['documentos', 'f29', 'movimientos', 'reglas', 'libros', 'honorarios', 'utm', 'tasaPPM', 'contabilidad', 'boletas', 'f22', 'conciliacion', 'bandeja'] as const;
 const LISTA = 'ctp.empresas', ACTIVA = 'ctp.activa';

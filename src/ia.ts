@@ -1,6 +1,7 @@
 // Modo IA de Riffo Junior (opcional): con la clave de API de Anthropic del propio usuario, Claude responde preguntas
 // tributarias abiertas buscando en sitios oficiales chilenos. Solo se envía la pregunta y, si la hay, la síntesis
-// pública que armó el buscador de la app: nunca los datos de la empresa. La clave queda guardada solo en este navegador.
+// pública que armó el buscador de la app: nunca los datos de la empresa. La clave queda solo en memoria (se olvida al
+// cerrar la página), salvo que el usuario elija recordarla en este navegador.
 const CLAVE = 'riffo-ia-clave';
 const MODELO = 'claude-opus-5-5';
 const DOMINIOS = ['sii.cl', 'bcn.cl', 'leychile.cl', 'hacienda.cl', 'diariooficial.interior.gob.cl', 'tgr.cl', 'camara.cl', 'senado.cl', 'dt.gob.cl', 'previred.com'];
@@ -14,12 +15,17 @@ Responde en español de Chile, claro y breve: máximo unas 250 palabras, con vi�
 - Si la pregunta trae un "Resumen de la app", úsalo como punto de partida y corrígelo si las fuentes dicen otra cosa.
 - Termina con una línea que recuerde que es orientación general y que conviene confirmarla con el SII o un contador.`;
 
+let enMemoria: string | null = null;
 export function claveIA(): string | null {
+  if (enMemoria) return enMemoria;
   try { return localStorage.getItem(CLAVE); } catch { return null; }
 }
-export function guardarClaveIA(clave: string | null) {
-  try { if (clave) localStorage.setItem(CLAVE, clave.trim()); else localStorage.removeItem(CLAVE); } catch { /* navegador sin almacenamiento */ }
+/** Guarda la clave solo en memoria, o también en este navegador si recordar es true; null la borra de ambos. */
+export function guardarClaveIA(clave: string | null, recordar = false) {
+  enMemoria = clave ? clave.trim() : null;
+  try { if (clave && recordar) localStorage.setItem(CLAVE, clave.trim()); else localStorage.removeItem(CLAVE); } catch { /* navegador sin almacenamiento */ }
 }
+export const claveRecordada = (): boolean => { try { return localStorage.getItem(CLAVE) !== null; } catch { return false; } };
 
 export interface RespuestaIA { texto: string; fuentes: { titulo: string; url: string }[] }
 

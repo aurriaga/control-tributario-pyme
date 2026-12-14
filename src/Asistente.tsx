@@ -12,7 +12,7 @@ import { buscar } from './nucleo/buscador';
 import { buscarEnDatos } from './nucleo/busquedaDatos';
 import { hoyISO } from './descarga';
 import { temasAyuda } from './nucleo/asistente';
-import { claveIA, guardarClaveIA, preguntarIA } from './ia';
+import { claveIA, claveRecordada, guardarClaveIA, preguntarIA } from './ia';
 import { resumenNoticias } from './nucleo/noticias';
 import type { PanelMes } from './nucleo/panel';
 import { periodoLegible } from './nucleo/lector';
@@ -112,9 +112,10 @@ export default function Asistente({ datos, controles, mes, porClasificar, onIr, 
   }
   function guardarClave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const k = String(new FormData(e.currentTarget).get('clave') ?? '').trim();
+    const f = new FormData(e.currentTarget);
+    const k = String(f.get('clave') ?? '').trim();
     if (!k) return;
-    guardarClaveIA(k); setClave(k); setVerIA(false);
+    guardarClaveIA(k, f.get('recordar') === 'si'); setClave(k); setVerIA(false);
     setMensajes(m => [...m, { de: 'app', texto: 'Modo IA activado. Para preguntas abiertas buscaré en fuentes oficiales; solo envío tu pregunta, nunca los datos de la empresa.' }]);
   }
   function quitarClave() { guardarClaveIA(null); setClave(null); setMensajes(m => [...m, { de: 'app', texto: 'Quité la clave: el modo IA quedó apagado.' }]); }
@@ -145,12 +146,15 @@ export default function Asistente({ datos, controles, mes, porClasificar, onIr, 
         {verIA && (
           <div className="asis-ia">
             <p><b>Modo IA (opcional).</b> Con tu propia clave de API de Anthropic, Riffo busca en sitios oficiales (SII, BCN, Diario Oficial, TGR, Congreso) y redacta la respuesta con sus fuentes. Solo se envía tu pregunta y el resumen público que arma la app, nunca los datos de la empresa. Cada consulta se cobra en tu cuenta de Anthropic.</p>
-            <p className="vacio">La clave queda guardada solo en este navegador. Úsala en un computador personal y fija un límite de gasto en console.anthropic.com.</p>
+            <p className="vacio">Fija un límite de gasto para esta clave en console.anthropic.com. Si no marcas "Recordar", la clave se olvida al cerrar la página.</p>
             {clave
-              ? <p>Activado con la clave terminada en …{clave.slice(-4)}. <button className="enlace" onClick={quitarClave}>Quitar la clave</button></p>
-              : <form className="asis-escribir" onSubmit={guardarClave}>
-                  <input name="clave" type="password" autoComplete="off" placeholder="sk-ant-…" aria-label="Clave de API de Anthropic" />
-                  <button className="boton">Activar</button>
+              ? <p>Activado con la clave terminada en …{clave.slice(-4)}{claveRecordada() ? ', recordada en este navegador' : ', solo mientras la página esté abierta'}. <button className="enlace" onClick={quitarClave}>Quitar la clave</button></p>
+              : <form onSubmit={guardarClave}>
+                  <div className="asis-escribir">
+                    <input name="clave" type="password" autoComplete="off" placeholder="sk-ant-…" aria-label="Clave de API de Anthropic" />
+                    <button className="boton">Activar</button>
+                  </div>
+                  <label className="asis-recordar"><input type="checkbox" name="recordar" value="si" /> Recordar la clave en este navegador (solo en un computador personal)</label>
                 </form>}
           </div>)}
         <div className="asis-mensajes" aria-live="polite">

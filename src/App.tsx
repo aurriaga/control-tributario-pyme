@@ -21,7 +21,7 @@ import { panelMes, mesesConDatos, crearRespaldo, leerRespaldo } from './nucleo/p
 import { controlesGenerales, observacionesDocumento } from './nucleo/controles';
 import { descargarTodo } from './exportar';
 import { iniciarRecorrido } from './recorrido';
-import { ls, migrar, empresaActiva, empresas as listaEmpresas, claveDe, agregarEmpresa, activar, quitarEmpresa, datosDeEmpresa, importarRespaldo, clavesDocs, agregarLectura } from './almacen';
+import { ls, migrar, empresaActiva, empresas as listaEmpresas, claveDe, agregarEmpresa, activar, quitarEmpresa, datosDeEmpresa, importarRespaldo, clavesDocs, agregarLectura, pedirBorrarTodo } from './almacen';
 import PorClasificar from './PorClasificar';
 import Asistente from './Asistente';
 import Noticias from './Noticias';
@@ -40,6 +40,7 @@ import PanelEstadoDia from './PanelEstadoDia';
 import { aBandeja, tituloItem, type ItemBandeja } from './nucleo/bandeja';
 import { estadoDia, reemplazarAnotados } from './nucleo/estadoDia';
 import { hoyISO } from './descarga';
+import { Privacidad } from './Privacidad';
 
 // Todo se guarda solo en este navegador (IndexedDB, o ls() si no hay). Nada se envía a un servidor.
 // Multiempresa: cada empresa guarda sus datos aparte ("ctp.<RUT>.documentos"); se cambia de empresa recargando la página.
@@ -60,9 +61,9 @@ const SELLO: Record<ResultadoLectura['estado'], { texto: string; clase: string }
   error: { texto: 'No se pudo leer', clase: 'rojo' },
 };
 
-export type Vista = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'cartera' | 'gastos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'noticias';
+export type Vista = 'inicio' | 'cargar' | 'clasificar' | 'documentos' | 'cartera' | 'gastos' | 'iva' | 'personal' | 'banco' | 'contabilidad' | 'noticias' | 'privacidad';
 const MENU: [Vista, string][] = [['inicio', 'Inicio'], ['cargar', 'Cargar documentos'], ['clasificar', 'Por clasificar'], ['documentos', 'Compras y ventas'], ['cartera', 'Cobrar y pagar'], ['gastos', 'Gastos con boleta'],
-  ['iva', 'IVA y F29'], ['personal', 'Personal'], ['banco', 'Banco'], ['contabilidad', 'Contabilidad'], ['noticias', 'Noticias del SII']];
+  ['iva', 'IVA y F29'], ['personal', 'Personal'], ['banco', 'Banco'], ['contabilidad', 'Contabilidad'], ['noticias', 'Noticias del SII'], ['privacidad', 'Privacidad y términos']];
 const TITULO = Object.fromEntries(MENU) as Record<Vista, string>;
 /** Menú por áreas, como los ERP (Defontana, Softland): cada área agrupa las pantallas de una misma tarea. */
 const AREAS: { nombre: string; vistas: Vista[] }[] = [
@@ -218,6 +219,12 @@ export default function App() {
     quitarEmpresa(ls(), empresa!.rut); location.hash = ''; location.reload();
   }
 
+  function borrarTodoAparato() {
+    const n = lista.length;
+    if (!confirm(`¿Borrar todo lo guardado en este navegador? Se borran ${n === 1 ? 'la empresa' : `las ${n} empresas`}, sus documentos, banco, reglas y contabilidad, y la clave del modo IA. No se puede deshacer: si no tienes un respaldo, descárgalo antes.`)) return;
+    pedirBorrarTodo();
+  }
+
   function guardarRespaldo() {
     const datos = datosDeEmpresa(ls(), empresa!);
     const blob = new Blob([JSON.stringify(crearRespaldo(datos))], { type: 'application/json' });
@@ -248,7 +255,7 @@ export default function App() {
 
   const hay = !!(docs.length || f29s.length || movs.length || libros.length || boletas.length);
   const sinDatos = (texto: string) => <SinDatos texto={texto} onCargar={() => ir('cargar')} />;
-  const nombreIcono: Record<Vista, NombreIcono> = { inicio: 'inicio', cargar: 'cargar', clasificar: 'clasificar', documentos: 'documentos', cartera: 'cartera', gastos: 'gastos', iva: 'iva', personal: 'personal', banco: 'banco', contabilidad: 'contabilidad', noticias: 'noticias' };
+  const nombreIcono: Record<Vista, NombreIcono> = { inicio: 'inicio', cargar: 'cargar', clasificar: 'clasificar', documentos: 'documentos', cartera: 'cartera', gastos: 'gastos', iva: 'iva', personal: 'personal', banco: 'banco', contabilidad: 'contabilidad', noticias: 'noticias', privacidad: 'ayuda' };
 
   const areaActual = AREAS.find(a => a.vistas.includes(vista)) ?? AREAS[0];
   const tareas: { v: Vista; icono: NombreIcono; titulo: string; detalle: string }[] = [
@@ -280,6 +287,8 @@ export default function App() {
               <button onClick={() => respaldoRef.current?.click()}><Icono n="abrir" /><span>Abrir respaldo</span></button>
               <button onClick={() => setAgregando(true)}><Icono n="cambiar" /><span>Agregar empresa</span></button>
               <button onClick={quitarEsta}><Icono n="cambiar" /><span>Quitar esta empresa</span></button>
+              <button onClick={() => ir('privacidad')}><Icono n="ayuda" /><span>Privacidad y términos</span></button>
+              <button onClick={borrarTodoAparato}><Icono n="cambiar" /><span>Borrar todo de este aparato</span></button>
             </div>
           </details>
           <input ref={respaldoRef} type="file" accept=".json,application/json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) abrirRespaldo(f); e.target.value = ''; }} />
@@ -417,6 +426,8 @@ export default function App() {
           cfg={conta} onCfg={setConta} controles={controles} boletas={boletas} /> : sinDatos('La contabilidad se arma sola cuando cargas documentos.'))}
 
         {vista === 'noticias' && <Noticias />}
+        {vista === 'privacidad' && <Privacidad onBorrarTodo={borrarTodoAparato} />}
+        <p className="pie-legal">Tus datos quedan en este navegador. Herramienta de apoyo: no reemplaza la asesoría de un contador ni al SII. <button className="enlace" onClick={() => ir('privacidad')}>Privacidad y términos</button></p>
       </main>
 
       <Asistente datos={{ empresa, docs, f29s, movs, reglas, libros, honorarios, cfg: conta, boletas, bandeja }} controles={controles} porClasificar={pendientes?.total ?? 0}
@@ -499,6 +510,7 @@ function Bienvenida({ onGuardar, onCancelar, otras = [] }: { onGuardar: (e: Empr
         {onCancelar && <button type="button" className="enlace" onClick={onCancelar}>Volver</button>}
         {rut && !rutValido(rut) && <p className="error">Ese RUT no es válido: revisa el dígito verificador.</p>}
       </form>
+      {!onCancelar && <details className="bienvenida-legal"><summary>Privacidad y términos de uso</summary><Privacidad /></details>}
     </div>
   );
 }
