@@ -51,6 +51,9 @@ ofrece cargarlo en esa. Los datos se guardan en IndexedDB del navegador (alcanza
   seguridad del contenido (solo corre código del sitio), la clave del modo IA queda solo en memoria salvo que se marque
   "Recordar", hay un botón para borrar todo lo de este aparato y un aviso de **Privacidad y términos de uso** (Ley 19.628
   y Ley 21.719).
+- **Datos que no chocan**: solo una pestaña edita a la vez (las demás muestran un aviso), la app espera a terminar de
+  guardar antes de recargar, cada grupo de datos se guarda solo cuando cambia y la tasa de mora queda por empresa y entra
+  al respaldo. Los datos llevan número de versión y se ponen al día solos al abrir la app.
 - **Noticias del SII**: circulares y resoluciones de sii.cl (se leen cada semana), con un resumen de Riffo Junior hecho
   con el texto oficial de cada una y el enlace al documento.
 - **Preguntas tributarias con cálculo** en Riffo Junior: Primera Categoría por régimen y año (con la tasa y su fuente),
