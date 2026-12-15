@@ -1,6 +1,36 @@
 {
- "actualizado": "2026-12-08",
+ "actualizado": "2026-12-15",
  "items": [
+  {
+   "tipo": "Circular",
+   "numero": "51",
+   "fecha": "2026-12-09",
+   "titulo": "Circular N° 51 del 09 de Diciembre del 2026",
+   "materia": "Operaciones de crédito de dinero. Valor de la Unidad de Fomento para los días comprendidos entre el 10 de diciembre de 2026 y el 9 de enero de 2027, ambos inclusive.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu51.pdf",
+   "rutina": true
+  },
+  {
+   "tipo": "Circular",
+   "numero": "50",
+   "fecha": "2026-12-09",
+   "titulo": "Circular N° 50 del 09 de Diciembre del 2026",
+   "materia": "Tablas de impuesto único de segunda categoría para el mes de enero de 2027 e información adicional relacionada con dicho impuesto.",
+   "fuente": "Subdirección Normativa",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu50.pdf",
+   "rutina": true
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "172",
+   "fecha": "2026-12-07",
+   "titulo": "Resolución Exenta SII N° 172 del 07 de Diciembre del 2026",
+   "materia": "Fija procedimiento para declaración jurada anual sobre vivienda principal y determinación de la exención de impuesto territorial",
+   "fuente": "Subdirección de Avaluaciones",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso172.pdf",
+   "rutina": false
+  },
   {
    "tipo": "Circular",
    "numero": "49",
@@ -569,36 +599,6 @@
    "materia": "Autorización excepcional a contribuyente que se indica para dar cumplimiento a las obligaciones establecidas en la resolución ex. Sii n° 36 de 2024 en las condiciones que se señalan",
    "fuente": "Subdirección de Asistencia al Contribuyente",
    "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso126.pdf",
-   "rutina": true
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "125",
-   "fecha": "2026-09-14",
-   "titulo": "Resolución Exenta SII N° 125 del 14 de Septiembre del 2026",
-   "materia": "Deniega acceso a la siguiente institución a la interfaz de programación de aplicaciones (api) inicio de actividades",
-   "fuente": "Subdirección de asistencia al contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso125.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Circular",
-   "numero": "38",
-   "fecha": "2026-09-11",
-   "titulo": "Circular N° 38 del 11 de Septiembre del 2026",
-   "materia": "Operaciones de crédito de dinero. Valor de la Unidad de Fomento para los días comprendidos entre el 10 de septiembre de 2026 y el 9 de octubre de 2026, ambos inclusive.",
-   "fuente": "Subdirección Normativa",
-   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu38.pdf",
-   "rutina": true
-  },
-  {
-   "tipo": "Circular",
-   "numero": "37",
-   "fecha": "2026-09-11",
-   "titulo": "Circular N° 37 del 11 de Septiembre del 2026",
-   "materia": "Tablas de impuesto único de segunda categoría para el mes de octubre de 2026 e información adicional relacionada con dicho impuesto.",
-   "fuente": "Subdirección Normativa",
-   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu37.pdf",
    "rutina": true
   }
  ]
