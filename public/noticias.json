@@ -1,6 +1,76 @@
 {
- "actualizado": "2026-12-15",
+ "actualizado": "2026-12-21",
  "items": [
+  {
+   "tipo": "Resolución",
+   "numero": "178",
+   "fecha": "2026-12-21",
+   "titulo": "Resolución Exenta SII N° 178 del 21 de Diciembre del 2026",
+   "materia": "Autoriza a la entidad que indica para su habilitación en la plataforma de acceso único a la clave tributaria",
+   "fuente": "Subdirección de Asistencia al Contribuyente.",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso178.pdf",
+   "rutina": true
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "177",
+   "fecha": "2026-12-21",
+   "titulo": "Resolución Exenta SII N° 177 del 21 de Diciembre del 2026",
+   "materia": "Aprueba Addendum al Convenio de Intercambio de Información entre el Ministerio Público y el Servicio de Impuestos Internos.",
+   "fuente": "Subdirección de Asistencia al Contribuyente.",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso177.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "176",
+   "fecha": "2026-12-18",
+   "titulo": "Resolución Exenta SII N° 176 del 18 de Diciembre del 2026",
+   "materia": "Aprueba Addendum al Convenio de Intercambio de Información y Colaboración entre el Instituto Nacional de Propiedad Industrial y el Servicio de Impuestos Internos.",
+   "fuente": "Subdirección de Asistencia al Contribuyente",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso176.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "175",
+   "fecha": "2026-12-17",
+   "titulo": "Resolución Exenta SII N° 175 del 17 de Diciembre del 2026",
+   "materia": "Fija nóminas de agentes retenedores y de contribuyentes sujetos a retención, conforme a resolución ex. Sii n° 42 de 2018, que dispuso el cambio de sujeto para el cumplimiento de iva.",
+   "fuente": "Subdirección Fiscalización",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso175.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "174",
+   "fecha": "2026-12-15",
+   "titulo": "Resolución Exenta SII N° 174 del 15 de Diciembre del 2026",
+   "materia": "Fija nómina “contribuyentes IVA SD afectos a cambio de sujeto” a que se refiere la resolución ex. Sii n° 46 de 2022, respecto de cuyos servicios se retendrá el impuesto al valor agregado conforme al inciso 7° del artículo 3° de la ley sobre impuesto a las ventas y servicios.",
+   "fuente": "Subdirección Fiscalización",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso174.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Resolución",
+   "numero": "173",
+   "fecha": "2026-12-14",
+   "titulo": "Resolución Exenta SII N° 173 del 14 de Diciembre del 2026",
+   "materia": "Establece forma de imputación de débitos y créditos fiscales por impuesto específico al petróleo diesel conforme al artículo 1° bis de la ley n° 20.765 y define procedimiento transitorio especial de rectificación de declaraciones mensuales de impuesto conforme a lo dispuesto en el artículo tercero transitorio de la ley 21.857.",
+   "fuente": "Subdirección Fiscalización",
+   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso173.pdf",
+   "rutina": false
+  },
+  {
+   "tipo": "Circular",
+   "numero": "52",
+   "fecha": "2026-12-14",
+   "titulo": "Circular N° 52 del 14 de Diciembre del 2026",
+   "materia": "Informa tabla de cálculos de reajustes y multas para el mes de enero 2027.",
+   "fuente": "Subdirección Fiscalizacion",
+   "enlace": "https://www.sii.cl/normativa_legislacion/circulares/2026/circu52.pdf",
+   "rutina": true
+  },
   {
    "tipo": "Circular",
    "numero": "51",
@@ -530,76 +600,6 @@
    "fuente": "Subdirección de avaluaciones",
    "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso133.pdf",
    "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "132",
-   "fecha": "2026-09-25",
-   "titulo": "Resolución Exenta SII N° 132 del 25 de Septiembre del 2026",
-   "materia": "Autoriza acceso a los Servicios de Interoperabilidad Cartografía Digital “SII-MAPAS” a la Ilustre Municipalidad de Colina",
-   "fuente": "Subdirección de avaluaciones",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso132.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "131",
-   "fecha": "2026-09-25",
-   "titulo": "Resolución Exenta SII N° 131 del 25 de Septiembre del 2026",
-   "materia": "Autoriza acceso a los Servicios de Interoperabilidad Cartografía Digital “SII-MAPAS” a la Ilustre Municipalidad de Puerto Octay",
-   "fuente": "Subdirección de avaluaciones",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso131.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "130",
-   "fecha": "2026-09-25",
-   "titulo": "Resolución Exenta SII N° 130 del 25 de Septiembre del 2026",
-   "materia": "Autoriza a la entidad que indica para su habilitación en la plataforma de acceso único a la clave tributaria",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso130.pdf",
-   "rutina": true
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "129",
-   "fecha": "2026-09-24",
-   "titulo": "Resolución Exenta SII N° 129 del 24 de Septiembre del 2026",
-   "materia": "Delega facultad que indica",
-   "fuente": "Subdirección de Tecnologías de la Información",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso129.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "128",
-   "fecha": "2026-09-16",
-   "titulo": "Resolución Exenta SII N° 128 del 16 de Septiembre del 2026",
-   "materia": "Autoriza a proceder conforme al modelo de operación de contabilidad electrónica a los contribuyentes que señala.",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso128.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "127",
-   "fecha": "2026-09-15",
-   "titulo": "Resolución Exenta SII N° 127 del 15 de Septiembre del 2026",
-   "materia": "Deja sin efecto resolución exenta n°16 de 2026, que aprobó la solicitud de acceso a la interfaz de programación de aplicaciones (api) \"inicio de actividades\".",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso127.pdf",
-   "rutina": false
-  },
-  {
-   "tipo": "Resolución",
-   "numero": "126",
-   "fecha": "2026-09-14",
-   "titulo": "Resolución Exenta SII N° 126 del 14 de Septiembre del 2026",
-   "materia": "Autorización excepcional a contribuyente que se indica para dar cumplimiento a las obligaciones establecidas en la resolución ex. Sii n° 36 de 2024 en las condiciones que se señalan",
-   "fuente": "Subdirección de Asistencia al Contribuyente",
-   "enlace": "https://www.sii.cl/normativa_legislacion/resoluciones/2026/reso126.pdf",
-   "rutina": true
   }
  ]
 }
